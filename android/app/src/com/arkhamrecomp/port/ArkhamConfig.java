@@ -183,6 +183,10 @@ final class ArkhamConfig {
             if (!current(result, section.getKey(), section.getValue()))
                 result = GameSettings.section(result, section.getKey(), section.getValue());
         if (result.equals(text)) return false;
+        return write(file, original, result, utf16);
+    }
+
+    private static boolean write(File file, byte[] original, String result, boolean utf16) throws IOException {
         byte[] bytes;
         if (utf16) {
             byte[] body = result.getBytes(StandardCharsets.UTF_16LE);
@@ -199,6 +203,43 @@ final class ArkhamConfig {
             Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
         }
         return true;
+    }
+
+    /** The right stick's camera speed for every controller, percent of the game's own (camera_sensitivity).
+     *  The game turns at most at full stick tilt, at the Speed of its aTurn/aLookup bindings in
+     *  [Engine.PlayerInput] of BmInput.ini; those become the shipped values (aTurn 1.0; aLookup 0.8, or 1.0 in
+     *  the binding that also feeds aRawRHJoyUp) times the percent. The file exists after the first start.
+     *  True when it changed. */
+    static boolean cameraSpeed(File userdata, int percent) throws IOException {
+        File file = new File(userdata, CONFIG + "/BmInput.ini");
+        if (percent <= 0 || !file.isFile()) return false;
+        byte[] original = Files.readAllBytes(file.toPath());
+        boolean utf16 = original.length >= 2 && (original[0] & 255) == 0xFF && (original[1] & 255) == 0xFE;
+        String text = GameSettings.decode(original);
+        String result = cameraSpeed(text, Math.max(50, Math.min(300, percent)) / 100f);
+        if (result.equals(text)) return false;
+        write(file, original, result, utf16);
+        return true;
+    }
+
+    private static final java.util.regex.Pattern RIGHT_STICK = java.util.regex.Pattern.compile(
+        "(Bindings=\\(Name=\"XboxTypeS_Right[XY]\",Command=\"Axis (aTurn|aLookup) Speed=)[-+]?[0-9.]+([^\\r\\n]*)");
+
+    static String cameraSpeed(String text, float scale) {
+        StringBuilder out = new StringBuilder();
+        boolean active = false;
+        for (String line : text.split("(?<=\\n)")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) active = trimmed.equalsIgnoreCase("[Engine.PlayerInput]");
+            java.util.regex.Matcher m = active ? RIGHT_STICK.matcher(line) : null;
+            if (m != null && m.find()) {
+                float base = "aTurn".equals(m.group(2)) || m.group(3).contains("aRawRHJoyUp") ? 1.0f : 0.8f;
+                line = line.substring(0, m.start()) + m.group(1) + String.format(java.util.Locale.ROOT, "%.2f", base * scale)
+                    + m.group(3) + line.substring(m.end());
+            }
+            out.append(line);
+        }
+        return out.toString();
     }
 
     private static Map<String, String> merged(Map<String, String> a, Map<String, String> b) {

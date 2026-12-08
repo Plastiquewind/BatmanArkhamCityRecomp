@@ -512,6 +512,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                values of the game's own menu. */
             int written = ArkhamConfig.apply(userdata, android.system.Os.getenv("PORT_OPTION_RESOLUTION"),
                 android.system.Os.getenv("PORT_OPTION_GRAPHICS"), android.system.Os.getenv("PORT_OPTION_GAME_LANGUAGE"), fpsLimit());
+            String camera = android.system.Os.getenv("PORT_OPTION_CAMERA_SENSITIVITY");
+            try {
+                if (camera != null && !camera.trim().isEmpty() && ArkhamConfig.cameraSpeed(userdata, Integer.parseInt(camera.trim()))) ++written;
+            } catch (NumberFormatException ignored) { }
             if (written > 0) android.util.Log.i("Arkham", "launcher options written to " + written + " settings file(s)");
         } catch (IOException | IllegalArgumentException error) {
             refuse(say("Could not prepare the game's settings: ", "Не удалось подготовить настройки игры: ",

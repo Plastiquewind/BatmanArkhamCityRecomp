@@ -455,25 +455,25 @@
       ]
     },
     {
-      "key": "touch_look_sensitivity",
+      "key": "camera_sensitivity",
       "page": "controls",
       "type": "range",
-      "default": 150,
-      "min": 25,
-      "max": 200,
-      "step": 5,
+      "default": 100,
+      "min": 50,
+      "max": 300,
+      "step": 10,
       "unit": "%",
       "title": {
-        "en": "Touch camera sensitivity",
-        "ru": "Чувствительность камеры (сенсор)",
-        "de": "Kameraempfindlichkeit (Touch)",
-        "pl": "Czułość kamery (dotyk)"
+        "en": "Camera sensitivity",
+        "ru": "Чувствительность камеры",
+        "de": "Kameraempfindlichkeit",
+        "pl": "Czułość kamery"
       },
       "hint": {
-        "en": "How fast dragging on the right side of the screen turns the camera with the on-screen controls.",
-        "ru": "Как быстро поворачивается камера, когда ведёте пальцем по правой части экрана с экранным управлением.",
-        "de": "Wie schnell Ziehen auf der rechten Bildschirmseite die Kamera mit der Touch-Steuerung dreht.",
-        "pl": "Jak szybko przeciąganie po prawej stronie ekranu obraca kamerę przy sterowaniu dotykowym."
+        "en": "How fast the right stick turns the camera, with a controller or the on-screen controls. 100% is the game's own speed.",
+        "ru": "Как быстро правый стик поворачивает камеру — на геймпаде и на экранном управлении. 100% — скорость самой игры.",
+        "de": "Wie schnell der rechte Stick die Kamera dreht, mit Controller oder Touch-Steuerung. 100 % ist die Geschwindigkeit des Spiels.",
+        "pl": "Jak szybko prawy drążek obraca kamerę, na kontrolerze i przy sterowaniu dotykowym. 100% to prędkość samej gry."
       }
     },
     {
