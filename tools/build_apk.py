@@ -19,6 +19,7 @@ import tempfile
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import exe_icon
 import port
 from build_android import native_dependencies, sha
 
@@ -69,8 +70,9 @@ FOLDER_LICENSE_TITLES = {
 
 
 def icon_from_exe(exe, target):
-    """The largest image of a Windows executable's first icon group (a PNG), e.g. for the app icon taken from the
-    player's installed game at build time (a game's tools/game_build.py calls it)."""
+    """The largest image of a Windows executable's first icon group as a PNG (PNG-encoded or an old DIB image, see
+    exe_icon.py), e.g. for the app icon taken from the player's installed game at build time (a game's
+    tools/game_build.py calls it)."""
     import pefile
     exe = Path(exe)
     if not exe.is_file():
@@ -97,9 +99,10 @@ def icon_from_exe(exe, target):
         key = (width or 256, bits)
         if best is None or key > best[0]:
             best = (key, icons[icon])
-    data = best[1]
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise SystemExit(f"{exe.name}: the largest icon image is no PNG")
+    try:
+        data = exe_icon.icon_png(best[1])
+    except ValueError as error:
+        raise SystemExit(f"{exe.name}: {error}")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 
@@ -150,22 +153,43 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "build/apk" / port.APK_NAME)
     parser.add_argument("--version", help="versionName such as 0.2.0-dev (default: the v* tag on HEAD, else the "
                         "manifest's); versionCode follows from it")
+    parser.add_argument("--host64", action="store_true",
+                        help="A 64-bit game: package build/android/lib<library>.so made by tools/build_android64.py with "
+                             "the DXVK bridge library and libc++ (no native audio or Turnip yet)")
     args = parser.parse_args()
     strip = port.llvm_bin() / "llvm-strip.exe"
     tools = port.build_tools()
     android = port.android_jar()
     java = port.java_bin()
     library = args.library or ROOT / "build/android" / port.LIBRARY_FILE
-    if not args.library:
+    if not args.library and not args.host64:
         run(sys.executable, Path(__file__).resolve().parent / "build_android.py", "--shared")
     library = library.resolve()
     data = library.read_bytes()
     if len(data) < 64 or data[:5] != b"\x7fELF\x02" or struct.unpack_from("<HH", data, 16) != (3, 183):
         parser.error("The APK requires an AArch64 ELF shared library")
-    runtime, pinned, licenses = native_dependencies()
+    if args.host64:
+        dxvk_out = port.NATIVE / "build/dxvk"
+        runtime = {name: dxvk_out / name for name in ("libdxvk_d3d9.so", "libc++_shared.so")}
+        # The Turnip driver and its loader (tools/build_turnip.py; a build from another port's checkout works too):
+        # the Adreno 6xx system drivers are Vulkan 1.1 and DXVK needs 1.3.
+        turnip_dir = Path(os.environ.get("PORT_TURNIP_RUNTIME") or port.NATIVE / "build/turnip-runtime/runtime")
+        for name in ("libadrenotools.so", "libport_turnip.so", "libhook_impl.so", "libmain_hook.so",
+                     "libfile_redirect_hook.so", "libgsl_alloc_hook.so"):
+            if (turnip_dir / name).is_file():
+                runtime[name] = turnip_dir / name
+        for path in runtime.values():
+            if not path.is_file():
+                parser.error(f"missing {path}: python ext/android-port-native-libs/tools/build_dxvk.py")
+        pinned = {path: sha(path) for path in runtime.values()}
+        licenses = [path for path in (port.NATIVE / "reference/dxvk/LICENSE",) if path.is_file()]
+        built = {"sha256": hashlib.sha256(data).hexdigest()}
+    else:
+        runtime, pinned, licenses = native_dependencies()
     native_pins = {path.relative_to(ROOT).as_posix(): digest for path, digest in pinned.items()}
-    built = json.loads(library.with_suffix(".json").read_text())
-    if built.get("sha256") != hashlib.sha256(data).hexdigest() or built.get("native_dependencies") != native_pins:
+    if not args.host64:
+        built = json.loads(library.with_suffix(".json").read_text())
+    if built.get("sha256") != hashlib.sha256(data).hexdigest() or (not args.host64 and built.get("native_dependencies") != native_pins):
         parser.error("Game library receipt does not match the current native audio/DXVK bundle; rebuild it first")
     out = args.output.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -307,7 +331,7 @@ def main():
                "version_name": version_name, "version_code": version_code(version_name),
                "signing": signing, "signer_certificate_sha256": signed_sha,
                "renderers": [m["id"] for m in port.port_spec().get("renderers", {}).get("modes", [])],
-               "audio": "OpenAL Soft / Oboe AAudio",
+               "audio": "none yet (64-bit host)" if args.host64 else "OpenAL Soft / Oboe AAudio",
                "launcher": {"package": prepared["package"], "commit": port_launcher.git_commit(LAUNCHER),
                             "probe_sha256": probe_sha},
                "gameplay": "NOT YET VERIFIED"}
