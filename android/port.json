@@ -477,6 +477,24 @@
       }
     },
     {
+      "key": "device_rumble",
+      "page": "controls",
+      "type": "bool",
+      "default": "1",
+      "title": {
+        "en": "Rumble through the device",
+        "ru": "Вибрация самого устройства",
+        "de": "Vibration über das Gerät",
+        "pl": "Wibracje urządzenia"
+      },
+      "hint": {
+        "en": "When the controller in use has no rumble motor (the built-in controls of many handhelds), the device itself vibrates instead.",
+        "ru": "Если у используемого геймпада нет вибромотора (встроенное управление многих консолей), вибрирует само устройство.",
+        "de": "Hat der verwendete Controller keinen Vibrationsmotor (die eingebaute Steuerung vieler Handhelds), vibriert stattdessen das Gerät selbst.",
+        "pl": "Gdy używany kontroler nie ma silnika wibracji (wbudowane sterowanie wielu konsol przenośnych), zamiast niego wibruje samo urządzenie."
+      }
+    },
+    {
       "key": "button_bar_scale",
       "page": "controls",
       "type": "choice",
