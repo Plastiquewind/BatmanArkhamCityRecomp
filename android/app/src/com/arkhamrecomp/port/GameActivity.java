@@ -511,7 +511,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                graphics and language options go into them here; "game" (or a start without the launcher) leaves the
                values of the game's own menu. */
             int written = ArkhamConfig.apply(userdata, android.system.Os.getenv("PORT_OPTION_RESOLUTION"),
-                android.system.Os.getenv("PORT_OPTION_GRAPHICS"), android.system.Os.getenv("PORT_OPTION_GAME_LANGUAGE"), fpsLimit());
+                android.system.Os.getenv("PORT_OPTION_GRAPHICS"), android.system.Os.getenv("PORT_OPTION_GAME_LANGUAGE"), fpsLimit(),
+                android.system.Os.getenv("PORT_OPTION_PICTURE_SHAPE"), renderWidth, renderHeight);
             String camera = android.system.Os.getenv("PORT_OPTION_CAMERA_SENSITIVITY");
             try {
                 if (camera != null && !camera.trim().isEmpty() && ArkhamConfig.cameraSpeed(userdata, Integer.parseInt(camera.trim()))) ++written;

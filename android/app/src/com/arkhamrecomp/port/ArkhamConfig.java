@@ -24,8 +24,15 @@ final class ArkhamConfig {
 
     /** [SystemSettings] values for the two options; empty when both are "game" or unknown. */
     static Map<String, String> settings(String resolution, String graphics) {
+        return settings(resolution, graphics, null, 0, 0);
+    }
+
+    /** shape: the launcher's picture_shape; "wide" gives the frame the display's shape at the chosen
+     *  height. displayWidth/displayHeight are the render size passed to the host (VOID_RENDER_*), whose mode list
+     *  holds the same shaped sizes, computed the same way. */
+    static Map<String, String> settings(String resolution, String graphics, String shape, int displayWidth, int displayHeight) {
         LinkedHashMap<String, String> values = new LinkedHashMap<>();
-        int[] size = resolution(resolution);
+        int[] size = resolution(resolution, shape, displayWidth, displayHeight);
         if (size != null) {
             values.put("ResX", Integer.toString(size[0]));
             values.put("ResY", Integer.toString(size[1]));
@@ -46,6 +53,23 @@ final class ArkhamConfig {
             case "1080": return new int[]{1920, 1080};
             default: return null;
         }
+    }
+
+    static int[] resolution(String value, String shape, int displayWidth, int displayHeight) {
+        int[] size = resolution(value);
+        if (size == null || !fills(shape) || displayWidth < displayHeight || displayHeight <= 0) return size;
+        return new int[]{GameSettings.renderWidth(displayWidth, displayHeight, size[1]), size[1]};
+    }
+
+    static boolean fills(String shape) {
+        return "wide".equals(shape);
+    }
+
+    /** The game's own setting, kept for every shape: it holds the horizontal field of view, so a frame that fills
+     *  a wider screen shows the 16:9 view larger, with a strip cut off the top and bottom. Written back so that an
+     *  earlier build's AspectRatio_MaintainYFOV (more at the sides, but a small Batman when running) is undone. */
+    static String axisConstraint(String shape) {
+        return "AspectRatio_MaintainXFOV";
     }
 
     static Map<String, String> graphics(String preset) {
@@ -115,9 +139,16 @@ final class ArkhamConfig {
     /** fps: the port's frame cap; above 60 the game's own smoother (MaxSmoothedFrameRate 62) would stop it
      *  first, so its ceiling goes to the cap + 2 (62 at or below 60, the game's value). 0 leaves it. */
     static int apply(File userdata, String resolution, String graphics, String language, int fps) throws IOException {
+        return apply(userdata, resolution, graphics, language, fps, null, 0, 0);
+    }
+
+    static int apply(File userdata, String resolution, String graphics, String language, int fps,
+                     String shape, int displayWidth, int displayHeight) throws IOException {
         Map<String, Map<String, String>> sections = new LinkedHashMap<>();
-        Map<String, String> video = settings(resolution, graphics);
+        Map<String, String> video = settings(resolution, graphics, shape, displayWidth, displayHeight);
         if (!video.isEmpty()) sections.put("SystemSettings", video);
+        if (shape != null && resolution(resolution) != null)
+            sections.put("Engine.LocalPlayer", Collections.singletonMap("AspectRatioAxisConstraint", axisConstraint(shape)));
         if (language != null && Arrays.asList(LANGUAGES).contains(language))
             sections.put("Engine.Engine", Collections.singletonMap("Language", language));
         if (fps > 0) {
