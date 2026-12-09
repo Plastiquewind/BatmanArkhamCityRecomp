@@ -417,7 +417,7 @@
       "key": "fps_counter",
       "page": "display",
       "type": "choice",
-      "default": "1",
+      "default": "0",
       "title": {
         "en": "FPS counter in the top left corner of the game (every renderer)",
         "ru": "Счётчик FPS в левом верхнем углу игры (в любом режиме рендера)",
