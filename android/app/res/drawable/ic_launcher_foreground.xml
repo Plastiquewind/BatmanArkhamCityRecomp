@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The game's own icon (BatmanAC.exe, 256 px; ext/android-port-build/tools/build_apk.py adds drawable-nodpi/ic_game.png from the installed game) on the 72 dp visible square of the 108 dp adaptive canvas:
+<!-- The game's own icon (BatmanAC.exe, 256 px; ext/android-port-build/tools/build_apk.py adds drawable-nodpi/ic_game.png from the installed game) on the visible 72 of the 108 dp adaptive canvas, as a fraction (16.667% = 18/108) so it scales when the icon is drawn small (Settings, battery list); a dp inset would not:
      square masks show all of it, round masks crop its corners. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_game" android:inset="18dp" />
+    android:drawable="@drawable/ic_game" android:inset="16.667%" />
