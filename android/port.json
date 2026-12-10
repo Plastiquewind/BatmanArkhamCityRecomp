@@ -307,19 +307,19 @@
         "pl": "Kształt obrazu"
       },
       "hint": {
-        "en": "The game is made for 16:9; this screen is wider. Filling it shows the same view larger, with a strip cut off the top and bottom. Menus stay 16:9. Ignored when the resolution is “As set in the game”.",
-        "ru": "Игра рассчитана на 16:9, а этот экран шире. На весь экран — тот же обзор крупнее, сверху и снизу обрезается полоса. Меню остаются 16:9. Не действует, если разрешение «Как в игре».",
-        "de": "Das Spiel ist für 16:9 gemacht; dieser Bildschirm ist breiter. Bildschirmfüllend zeigt dieselbe Sicht größer, oben und unten wird ein Streifen abgeschnitten. Menüs bleiben 16:9. Ohne Wirkung, wenn die Auflösung „Wie im Spiel“ ist.",
-        "pl": "Gra jest zrobiona dla 16:9, a ten ekran jest szerszy. Na cały ekran pokazuje ten sam widok większy, z paskiem przyciętym u góry i u dołu. Menu zostają 16:9. Nie działa, gdy rozdzielczość to „Jak w grze”."
+        "en": "The game is made for 16:9; this screen is wider. Filling it removes the black bars at the sides. Menus stay 16:9. Ignored when the resolution is “As set in the game”.",
+        "ru": "Игра рассчитана на 16:9, а этот экран шире. На весь экран — без чёрных полос по бокам. Меню остаются 16:9. Не действует, если разрешение «Как в игре».",
+        "de": "Das Spiel ist für 16:9 gemacht; dieser Bildschirm ist breiter. Bildschirmfüllend entfernt die schwarzen Balken an den Seiten. Menüs bleiben 16:9. Ohne Wirkung, wenn die Auflösung „Wie im Spiel“ ist.",
+        "pl": "Gra jest zrobiona dla 16:9, a ten ekran jest szerszy. Na cały ekran usuwa czarne pasy po bokach. Menu zostają 16:9. Nie działa, gdy rozdzielczość to „Jak w grze”."
       },
       "choices": [
         {
           "value": "wide",
           "title": {
-            "en": "Fill the screen, top and bottom cut off",
-            "ru": "На весь экран, верх и низ обрезаны",
-            "de": "Bildschirmfüllend, oben und unten abgeschnitten",
-            "pl": "Na cały ekran, góra i dół przycięte"
+            "en": "Fill the screen",
+            "ru": "На весь экран",
+            "de": "Bildschirmfüllend",
+            "pl": "Na cały ekran"
           }
         },
         {
