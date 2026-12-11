@@ -3,6 +3,7 @@
   "app": {
     "github": "Plastiquewind/BatmanArkhamCityRecomp",
     "label": "Batman: Arkham City",
+    "iconLabel": "Arkham City",
     "title": "Batman: Arkham City",
     "logTag": "Arkham",
     "storage": "ArkhamCity",
