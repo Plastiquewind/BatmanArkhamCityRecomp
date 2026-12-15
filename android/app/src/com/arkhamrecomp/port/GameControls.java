@@ -1390,6 +1390,8 @@ final class GameControls extends View implements SensorEventListener {
      *  strength. A one-shot outlasts the poll and is renewed before it ends, so a steady rumble has no gaps. */
     private static final long RUMBLE_POLL_MS=40,RUMBLE_MS=1000,RUMBLE_RENEW_MS=800;
     private int padDevice=-1,rumbleMotors,rumbleLogged;
+    /** The pad whose fallback to the device's vibrator was logged: once per pad, not on every rumble. */
+    private String deviceRumbleLogged;
     private long rumbleSince;
     private boolean rumblePolling;
     /** The system vibrator is rumbling for built-in controls (so a stop cancels it, and only then). */
@@ -1418,7 +1420,10 @@ final class GameControls extends View implements SensorEventListener {
         try {
             if(!padHasVibrator(device)) {
                 if(!DEVICE_RUMBLE)return;
-                if(!stop&&rumbleLogged<=3&&!systemRumble)android.util.Log.i("Arkham","gamepad rumble through the device's vibrator ("+device.getName()+" has none)");
+                if(!stop&&!device.getDescriptor().equals(deviceRumbleLogged)) {
+                    deviceRumbleLogged=device.getDescriptor();
+                    android.util.Log.i("Arkham","gamepad rumble through the device's vibrator ("+device.getName()+" has none)");
+                }
                 systemRumble(Math.max(left,right),stop);
                 return;
             }
