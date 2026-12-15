@@ -506,10 +506,10 @@
         "pl": "Sterowanie ekranowe"
       },
       "hint": {
-        "en": "When to show the on-screen gamepad. Auto hides it while a physical controller is in use. Menus take touches either way.",
-        "ru": "Когда показывать экранный геймпад. «Авто» скрывает его, пока используется физический геймпад. Меню принимают касания в любом случае.",
-        "de": "Wann das Bildschirm-Gamepad angezeigt wird. „Automatisch“ blendet es aus, solange ein echter Controller benutzt wird. Menüs nehmen Berührungen in jedem Fall an.",
-        "pl": "Kiedy pokazywać ekranowy gamepad. „Automatycznie” ukrywa go, gdy używany jest fizyczny kontroler. Menu przyjmują dotyk w każdym przypadku."
+        "en": "When to show the on-screen gamepad. Auto hides it in menus and while a physical controller is in use; Always visible keeps it in menus too. Menus take touches either way.",
+        "ru": "Когда показывать экранный геймпад. «Авто» скрывает его в меню и пока используется физический геймпад; «Всегда показывать» оставляет его и в меню. Меню принимают касания в любом случае.",
+        "de": "Wann das Bildschirm-Gamepad angezeigt wird. „Automatisch“ blendet es in Menüs und solange ein echter Controller benutzt wird aus; „Immer sichtbar“ zeigt es auch in Menüs. Menüs nehmen Berührungen in jedem Fall an.",
+        "pl": "Kiedy pokazywać ekranowy gamepad. „Automatycznie” ukrywa go w menu i gdy używany jest fizyczny kontroler; „Zawsze widoczne” pokazuje go także w menu. Menu przyjmują dotyk w każdym przypadku."
       },
       "choices": [
         {
@@ -569,7 +569,7 @@
       "type": "range",
       "default": 100,
       "min": 50,
-      "max": 300,
+      "max": 100,
       "step": 10,
       "unit": "%",
       "title": {
@@ -579,10 +579,10 @@
         "pl": "Czułość kamery"
       },
       "hint": {
-        "en": "How fast the right stick turns the camera, with a controller or the on-screen controls. 100% is the game's own speed.",
-        "ru": "Как быстро правый стик поворачивает камеру — на геймпаде и на экранном управлении. 100% — скорость самой игры.",
-        "de": "Wie schnell der rechte Stick die Kamera dreht, mit Controller oder Touch-Steuerung. 100 % ist die Geschwindigkeit des Spiels.",
-        "pl": "Jak szybko prawy drążek obraca kamerę, na kontrolerze i przy sterowaniu dotykowym. 100% to prędkość samej gry."
+        "en": "How fast the right stick turns the camera, with a controller or the on-screen controls. Lower it for slower, finer camera turns.",
+        "ru": "Как быстро правый стик поворачивает камеру — на геймпаде и на экранном управлении. Уменьшите, чтобы камера поворачивалась медленнее и точнее.",
+        "de": "Wie schnell der rechte Stick die Kamera dreht, mit Controller oder Touch-Steuerung. Niedriger für langsamere, feinere Kameradrehungen.",
+        "pl": "Jak szybko prawy drążek obraca kamerę, na kontrolerze i przy sterowaniu dotykowym. Zmniejsz, aby kamera obracała się wolniej i precyzyjniej."
       }
     },
     {

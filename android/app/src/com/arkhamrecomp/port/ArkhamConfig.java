@@ -247,7 +247,9 @@ final class ArkhamConfig {
         byte[] original = Files.readAllBytes(file.toPath());
         boolean utf16 = original.length >= 2 && (original[0] & 255) == 0xFF && (original[1] & 255) == 0xFE;
         String text = GameSettings.decode(original);
-        String result = cameraSpeed(text, Math.max(50, Math.min(300, percent)) / 100f);
+        /* At most the game's own speed: faster turns badly, and the touch camera is a stick too. A value from
+           an older launcher above that becomes 100. */
+        String result = cameraSpeed(text, Math.max(50, Math.min(100, percent)) / 100f);
         if (result.equals(text)) return false;
         write(file, original, result, utf16);
         return true;
