@@ -78,6 +78,12 @@ device is a Retroid Pocket 5 (Snapdragon 865, Adreno 650) that the user plays on
   it (`git -C ext/<name> switch main` first; a submodule starts on a detached HEAD), then the new pin is committed
   here on its own. Pushing the shared repository is the user's decision and comes before pushing a pin that names it.
   Move a pin to the latest main with `git submodule update --remote ext/<name>` and commit it.
+- **Shared changes reach the other ports.** A change under `ext/` is picked up by every other port when it moves its
+  pin. Before changing shared code for this game, prefer a game-layer hook or setting here; if the shared code must
+  change, follow the "Existing ports run on this code" rule in that repository's `CLAUDE.md` (current behaviour
+  stays the default, nothing the other ports use is renamed or removed, the change is checked in the other ports).
+- **Moving a pin can change this game.** Other ports change the shared repositories too. After moving a pin, read the
+  shared repository's log since the old pin, build, and run the game before committing the new pin.
 - **`generated/` is output.** Fix the lifter, the inputs or the game layer, then lift again; never edit lifted C.
 - **`.gitignore` is an allowlist.** New top-level files and new file types under `android/`, `tools/` or `tests/` are
   ignored until listed. Check `git status` after adding files.
