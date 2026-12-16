@@ -1,5 +1,7 @@
 # Batman: Arkham City for Android
 
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/4052-batman-arkham-city/)
+
 Native Android ARM64 port of **Batman: Arkham City GOTY** (PC, Steam), built by statically recompiling the
 original 32-bit x86 executable and its DLLs to C, compiling that C for AArch64 with the Android NDK, and supplying
 an Android Win32 / Direct3D 9 compatibility host. Direct3D 9 runs on Vulkan through DXVK, on the device's driver
