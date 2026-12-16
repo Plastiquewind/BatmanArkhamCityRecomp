@@ -447,6 +447,9 @@ final class GameControls extends View implements SensorEventListener {
         release();super.onDetachedFromWindow();
     }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow();post(contextPoll); }
+    /** The on-screen pad's swipe camera (TouchPad.Host.look): the movement turns the camera as a look contact here. */
+    void padLook(float dx, float dy, long time) { input.padLook(dx, dy, time); }
+
     private void syncContext() {
         long context=GameActivity.nativeTouchContext();
         int observed=GameActivity.nativeTouchVehicle();

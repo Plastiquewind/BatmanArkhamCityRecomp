@@ -457,7 +457,27 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String alphaOption = android.system.Os.getenv("PORT_OPTION_TOUCH_CONTROLS_ALPHA");
             if (alphaOption != null) touchAlpha = Integer.parseInt(alphaOption);
         } catch (NumberFormatException ignored) { }
-        touchPad = new TouchPad(this, touchOption != null ? touchOption : "auto", touchAlpha);
+        TouchPad.Options pad = new TouchPad.Options();
+        pad.mode = touchOption != null ? touchOption : "auto";
+        pad.alphaPercent = touchAlpha;
+        /* Crouch is RT held and the game has no crouch toggle: a double tap on RT keeps it held until RT is tapped
+           again, except while LT aims (RT throws then, and quick throws must not latch). */
+        pad.latch = TouchPad.RT;
+        pad.latchBlockedBy = TouchPad.LT;
+        /* touch_camera: the right stick where the finger lands ("stick") or the finger's swipe ("swipe") */
+        pad.camera = TouchPad.Options.camera(android.system.Os.getenv("PORT_OPTION_TOUCH_CAMERA"));
+        touchPad = new TouchPad(this, new TouchPad.Host() {
+            @Override public int gameState() { return nativeTouchPadState(); }
+            @Override public void pad(boolean active, int buttons, int leftTrigger, int rightTrigger, int lx, int ly, int rx, int ry) {
+                nativeTouchPad(active, buttons, leftTrigger, rightTrigger, lx, ly, rx, ry);
+            }
+            @Override public void pointer(float x, float y) { nativePointer(x, y, false); }
+            @Override public void mouseButton(boolean down) { nativeButton(down); }
+            @Override public void mouseWheel(int delta) { nativeMouseWheel(delta); }
+            /* Swipes turn the camera as the touch controls do with the pad hidden (mouse-like deltas, no top
+               speed), not through the right stick. */
+            @Override public boolean look(float dx, float dy, long timeMs) { controls.padLook(dx, dy, timeMs); return true; }
+        }, pad);
         root.addView(touchPad, new FrameLayout.LayoutParams(-1, -1));
         controls.setPadUse(touchPad::padUsed);
         GameControls.logInputDevices();
@@ -569,15 +589,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         started = true;
-        /* The launcher's FPS counter (1: DXVK's fps and frametimes items, 2: with the system lines), the
-           same overlay with every renderer. DXVK's own HUD stays available through userdata/dxvk.conf. */
-        String counter = android.system.Os.getenv("PORT_OPTION_FPS_COUNTER");
-        if (counter == null) counter = "1";   /* started without the launcher: on */
-        if ("1".equals(counter) || "2".equals(counter)) {
-            SystemInfo system = "2".equals(counter) ? new SystemInfo(this, renderer, displayWidth, displayHeight, fpsLimit(),
-                getDisplay() != null ? getDisplay().getRefreshRate() : 0) : null;
-            fpsOverlay = new FpsOverlay(this, FpsCounter.hudScale(getResources().getDisplayMetrics().density),
-                GameActivity::nativeFrameTimes, system);
+        /* The launcher's FPS counter (1: DXVK's fps and frametimes items, 2: with the system lines, 3: the frame
+           rate alone), the same overlay with every renderer. DXVK's own HUD stays available through userdata/dxvk.conf. */
+        int counter = FpsCounter.mode(android.system.Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.FRAME_TIMES);   /* started without the launcher: on */
+        if (counter != FpsCounter.OFF) {
+            float scale = FpsCounter.hudScale(getResources().getDisplayMetrics().density);
+            if (counter == FpsCounter.FRAME_RATE) fpsOverlay = FpsOverlay.frameRateOnly(this, scale, GameActivity::nativeFrameTimes);
+            else fpsOverlay = new FpsOverlay(this, scale, GameActivity::nativeFrameTimes, counter == FpsCounter.SYSTEM
+                ? new SystemInfo(this, renderer, displayWidth, displayHeight, fpsLimit(),
+                    getDisplay() != null ? getDisplay().getRefreshRate() : 0) : null);
             root.addView(fpsOverlay, 1, new FrameLayout.LayoutParams(-1, -1));
             fpsOverlay.start();
         }

@@ -135,6 +135,27 @@ final class TouchInput {
         return accelerationGain(speed[slot]);
     }
 
+    /** The on-screen pad's swipe camera: a look finger's movement in pixels at time ms, turned like a look contact
+     *  here (gain, acceleration, inverted Y), so a swipe turns the same with the pad shown or hidden. */
+    void padLook(float dx, float dy, long time) {
+        if (!valid(dx, dy)) return;
+        float multiplier = 1;
+        if (acceleration && time >= 0) {
+            // A pause or a new finger starts the speed afresh, as a new contact would.
+            if (padTime < 0 || time < padTime || time - padTime > 100) { padTime = time; padUntimed = padSpeed = 0; }
+            padUntimed += (float)Math.hypot(dx, dy) / density;
+            long dt = time - padTime;
+            if (dt > 0) {
+                padSpeed += (padUntimed / dt - padSpeed) * (float)(1 - Math.exp(-dt / ACCEL_SMOOTH_MS));
+                padTime = time; padUntimed = 0;
+            }
+            multiplier = accelerationGain(padSpeed);
+        }
+        send(dx * gain * multiplier, dy * gain * multiplier * (invertY ? -1 : 1));
+    }
+    private long padTime = -1;
+    private float padSpeed, padUntimed;
+
     void relativeLook(float dx, float dy) {
         if (!valid(dx, dy)) return;
         float multiplier = (held() & ALT) != 0 ? altGain : 1;
