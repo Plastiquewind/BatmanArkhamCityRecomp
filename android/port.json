@@ -16,6 +16,7 @@
     "hooks": "com.arkhamrecomp.port.LauncherHooks",
     "allFilesAccess": true,
     "autoLaunch": false,
+    "adrenoOnly": true,
     "processes": {
       "launcher": ":launcher"
     },
