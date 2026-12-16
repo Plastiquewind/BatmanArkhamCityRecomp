@@ -585,10 +585,10 @@
         "pl": "Sterowanie kamerą na ekranie"
       },
       "hint": {
-        "en": "How a finger on the right side of the screen turns the camera: a virtual right stick where it lands, or swipes that turn the view as far as the finger moves.",
-        "ru": "Как палец в правой части экрана поворачивает камеру: виртуальный правый стик там, где он коснулся, или свайпы, которые поворачивают вид вслед за пальцем.",
-        "de": "Wie ein Finger auf der rechten Bildschirmseite die Kamera dreht: ein virtueller rechter Stick, wo er aufsetzt, oder Wischen, das die Ansicht so weit dreht, wie sich der Finger bewegt.",
-        "pl": "Jak palec po prawej stronie ekranu obraca kamerę: wirtualna prawa gałka tam, gdzie dotknie, lub przesunięcia, które obracają widok tak daleko, jak przesuwa się palec."
+        "en": "How a finger on the right side of the screen turns the camera: a virtual right stick where it lands, or swipes that turn the view as fast as the finger moves and stop when it rests.",
+        "ru": "Как палец в правой части экрана поворачивает камеру: виртуальный правый стик там, где он коснулся, или свайпы, которые поворачивают вид тем быстрее, чем быстрее движется палец, и останавливают его, когда палец замирает.",
+        "de": "Wie ein Finger auf der rechten Bildschirmseite die Kamera dreht: ein virtueller rechter Stick, wo er aufsetzt, oder Wischen, das die Ansicht so schnell dreht, wie sich der Finger bewegt, und anhält, wenn er ruht.",
+        "pl": "Jak palec po prawej stronie ekranu obraca kamerę: wirtualna prawa gałka tam, gdzie dotknie, lub przesunięcia, które obracają widok tak szybko, jak porusza się palec, i zatrzymują go, gdy palec się zatrzyma."
       },
       "choices": [
         {
@@ -627,10 +627,10 @@
         "pl": "Czułość kamery"
       },
       "hint": {
-        "en": "How fast the right stick turns the camera, on a controller or the on-screen virtual right stick; swipes are not affected. Lower it for slower, finer camera turns.",
-        "ru": "Как быстро правый стик поворачивает камеру — на геймпаде и виртуальный правый стик на экране; на свайпы не влияет. Уменьшите, чтобы камера поворачивалась медленнее и точнее.",
-        "de": "Wie schnell der rechte Stick die Kamera dreht, am Controller oder als virtueller rechter Stick auf dem Bildschirm; Wischen ist davon nicht betroffen. Niedriger für langsamere, feinere Kameradrehungen.",
-        "pl": "Jak szybko prawy drążek obraca kamerę, na kontrolerze i jako wirtualna prawa gałka na ekranie; nie dotyczy przesunięć. Zmniejsz, aby kamera obracała się wolniej i precyzyjniej."
+        "en": "How fast the right stick turns the camera: on a controller, and on screen with the virtual right stick or swipes. Lower it for slower, finer camera turns.",
+        "ru": "Как быстро правый стик поворачивает камеру — на геймпаде, а на экране виртуальным правым стиком или свайпами. Уменьшите, чтобы камера поворачивалась медленнее и точнее.",
+        "de": "Wie schnell der rechte Stick die Kamera dreht: am Controller und auf dem Bildschirm mit dem virtuellen rechten Stick oder durch Wischen. Niedriger für langsamere, feinere Kameradrehungen.",
+        "pl": "Jak szybko prawy drążek obraca kamerę: na kontrolerze oraz na ekranie wirtualną prawą gałką lub przesunięciami. Zmniejsz, aby kamera obracała się wolniej i precyzyjniej."
       }
     },
     {

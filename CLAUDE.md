@@ -54,7 +54,7 @@ and `generated/` come from the user's own game files (`docs/ANALYSIS.md`); they 
 
 ```powershell
 python ext/android-port-launcher/tests/run_tests.py
-python -m unittest tests.test_touch_controls tests.test_ui_touch_input tests.test_weapon_gestures tests.test_text_dialog tests.test_pause_hold
+python -m unittest tests.test_touch_controls tests.test_ui_touch_input tests.test_launcher_textures
 python ext/android-win32-d3d9-host/tools/check_host_generic.py --dir ext/android-port-native-libs/dxvk --word arkham --word batman --word bmgame
 ```
 

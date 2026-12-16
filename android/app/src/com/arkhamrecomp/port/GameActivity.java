@@ -23,14 +23,11 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import com.arkhamrecomp.port.launcher.Launch;
 
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
@@ -43,26 +40,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static native void nativePause(boolean paused);
     static native void nativeKey(int vk, boolean down);
     static native boolean nativePointer(float x, float y, boolean relative);
-    static native boolean nativeUiBegin(long context);
-    static native int nativeUiControl(long context);
-    static native boolean nativeUiScroll(int steps, long context);
     static native void nativeButton(boolean down);
     static native void nativePower(int plugged, int present, int level, int scale, int status);
-    static native boolean nativeTouch(float moveX, float moveY, float lookX, float lookY, int heldMask, long context);
     /** The game's rumble for the gamepad: left motor speed in the high 16 bits, right in the low, 0-65535. */
     static native int nativeRumble();
-    static native boolean nativeTouchStick(float x, float y, long context);
     /** The physical gamepad's XINPUT_GAMEPAD (sticks up positive, triggers 0-255): the game's
      *  controller 0 during play. True while play shows it. */
     static native boolean nativeGamepad(boolean present, int buttons, int leftTrigger, int rightTrigger,
                                         int leftX, int leftY, int rightX, int rightY);
-    /** Weapon bar swipe: 1 preview a slot, 2 switch to it, 3 cancel. */
-    static native boolean nativeTouchWeapon(int phase, int slot, long context);
-    /** Weapon bar slots (low word) and vehicle flags (high word) published by the game script. */
-    static native long nativeTouchDetails();
     static native void nativeTouchReset();
-    static native long nativeTouchContext();
-    static native int nativeTouchVehicle();
     /** The player's situation from the game's objects (host ac_objects.c): bit 0 set while the player
      *  controls the character; -1 before the game can be read. */
     static native int nativeTouchPadState();
@@ -71,9 +57,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                                          int leftX, int leftY, int rightX, int rightY);
     /** The mouse wheel (WHEEL_DELTA 120 a notch, positive away from the user): menu swipes (TouchPad). */
     static native void nativeMouseWheel(int delta);
-    static native boolean nativeTextDialogRequest(int command, String value, long context, long target);
-    static native String[] nativeTextDialogState(long context);
-    static native boolean nativeText(String text, long context);
     static native int nativeConfigure(int fps, int queryWaitUs, int precacheWaitUs, boolean benchmark);
     /** The newest intervals between presented frames in microseconds, oldest first; returns how many
      *  intervals were recorded so far (frames presented minus one). */
@@ -84,19 +67,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final Handler handler = new Handler();
     private TextView status;
     private android.widget.ImageView splash;
-    private GameControls controls;
+    private GameInput input;
     private TouchPad touchPad;
     /* Test switch touchControls=always: play as without a controller, so an attached one is not announced
        to the game before its first input. */
     private boolean touchOnly;
     private PortPreferences portPreferences;
-    private final ExecutorService settingsIO = Executors.newSingleThreadExecutor();
-    /* One save at a time waits in settingsIO: PortPreferences.save() writes every value held in
-       memory, so a save already queued includes later changes and another one would repeat it. */
-    private final java.util.concurrent.atomic.AtomicBoolean settingsSaveQueued = new java.util.concurrent.atomic.AtomicBoolean();
-    private final java.util.ArrayList<Runnable> settingsSaveDone = new java.util.ArrayList<>();
-    private boolean settingsRefreshPending;
-    private int settingsTicks;
     private boolean surfaceReady, started;
     private String renderer;
     private int powerTicks;
@@ -106,20 +82,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Launch launch;
     private FrameLayout root;
     private FpsOverlay fpsOverlay;
-    private TouchLayoutEditor layoutEditor;
-
-    void showLayoutEditor(GameControls view) {
-        closeLayoutEditor();
-        layoutEditor=new TouchLayoutEditor(this,view,"RUS".equals(portPreferences.getString("language","INT")));
-        int width=Math.min(root.getWidth(),Math.round(330*getResources().getDisplayMetrics().density));
-        FrameLayout.LayoutParams params=new FrameLayout.LayoutParams(width,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
-        root.addView(layoutEditor,params);
-    }
-    void refreshLayoutEditor() { if(layoutEditor!=null)layoutEditor.refresh(); }
-    void closeLayoutEditor() { if(layoutEditor!=null){root.removeView(layoutEditor);layoutEditor=null;} }
-
-
-    PortPreferences portSettings() { return portPreferences; }
 
     /** The activity's own messages in the launcher's language (English without the launcher). */
     private String say(String english, String russian, String german, String polish) {
@@ -169,31 +131,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     }
 
-    void savePortSettings(Runnable complete) {
-        if (complete != null) synchronized (settingsSaveDone) { settingsSaveDone.add(complete); }
-        if (!settingsSaveQueued.compareAndSet(false, true)) return;
-        settingsIO.execute(() -> {
-            /* Cleared before saving: a change made while this save runs queues the next one. */
-            settingsSaveQueued.set(false);
-            Runnable[] done;
-            synchronized (settingsSaveDone) {
-                done = settingsSaveDone.toArray(new Runnable[0]);
-                settingsSaveDone.clear();
-            }
-            try {
-                portPreferences.save();
-                if (done.length > 0) handler.post(() -> { if (!isFinishing()) for (Runnable run : done) run.run(); });
-            } catch (IOException error) {
-                handler.post(() -> Toast.makeText(this, say("Could not save the settings: ", "Не удалось сохранить настройки: ",
-                    "Die Einstellungen konnten nicht gespeichert werden: ", "Nie udało się zapisać ustawień: ") + error.getMessage(),
-                    Toast.LENGTH_LONG).show());
-            }
-        });
-    }
-
-    /** Writes a save still waiting in settingsIO now, so backgrounding or killing the app loses nothing.
-     *  PortPreferences is synchronized: a save running on settingsIO finishes first, and a save with
-     *  nothing left to write does nothing. The queued task still runs and calls its completions. */
+    /** Writes the settings now, so backgrounding or killing the app loses nothing. PortPreferences is
+     *  synchronized, and a save with nothing left to write does nothing. */
     private void flushPortSettings() {
         if (portPreferences == null) return;
         try {
@@ -201,38 +140,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (IOException error) {
             android.util.Log.w("Arkham", "settings: " + error);
         }
-    }
-
-    void openPortSettings() {
-        controls.release();
-        if ((nativeTouchContext() & 3) == 2) {
-            nativeKey(27, true);
-            nativeKey(27, false);
-        }
-    }
-
-    private void refreshPortSettings() {
-        if (settingsRefreshPending) return;
-        settingsRefreshPending = true;
-        settingsIO.execute(() -> {
-            try {
-                boolean changed = portPreferences.reloadIfChanged();
-                handler.post(() -> {
-                    settingsRefreshPending = false;
-                    if (!isFinishing() && controls != null && changed) {
-                        controls.requestSettingsReload();
-                        if(portPreferences.getBoolean("touchEditLayout",false)) {
-                            portPreferences.put("touchEditLayout",false);
-                            savePortSettings(controls::requestLayoutEditor);
-                        }
-                    }
-                });
-            } catch (IOException error) {
-                handler.post(() -> { settingsRefreshPending = false; status.setText(say("Could not read the control settings: ",
-                    "Не удалось прочитать настройки управления: ", "Die Steuerungseinstellungen konnten nicht gelesen werden: ",
-                    "Nie udało się odczytać ustawień sterowania: ") + error.getMessage()); });
-            }
-        });
     }
 
     /** A phone starts with the largest interface size: the original menus and HUD are drawn for a
@@ -296,9 +203,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final Runnable progress = new Runnable() {
         @Override public void run() {
             if (!started) return;
-            /* The ticks are 500 ms apart; settings changed outside this process (the game's own UI
-               writes the ini) are read once a second. */
-            if ((settingsTicks++ & 1) == 0) refreshPortSettings();
             if (powerTicks++ % 60 == 0) updatePowerSnapshot();
             int result = nativeStatus();
             if (result == Integer.MAX_VALUE) {
@@ -350,7 +254,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         if (focused) immersive();
-        else if (controls != null) { controls.windowFocusLost(); controls.releaseGamepad(true); }
+        if (input != null) { input.windowFocus(focused); if (!focused) input.releaseGamepad(true); }
     }
 
     /* A gamepad that goes away mid-press sends no further edges. */
@@ -358,12 +262,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         new android.hardware.input.InputManager.InputDeviceListener() {
             @Override public void onInputDeviceAdded(int id) {
                 if (touchPad != null) touchPad.deviceAdded(id);
-                if (controls != null && !touchOnly) controls.announceGamepad();
+                if (input != null && !touchOnly) input.announceGamepad();
             }
             @Override public void onInputDeviceChanged(int id) { }
             @Override public void onInputDeviceRemoved(int id) {
                 if (touchPad != null) touchPad.deviceRemoved();
-                if (controls != null) controls.releaseGamepad(GameControls.gamepadAttached());
+                if (input != null) input.releaseGamepad(GameInput.gamepadAttached());
             }
         };
 
@@ -442,11 +346,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         SurfaceView surface = new SurfaceView(this);
         surface.getHolder().addCallback(this);
         root.addView(surface);
-        controls = new GameControls(this);
-        controls.setSettingsAction(this::openPortSettings);
+        /* No view over the game takes the focus: keys and controller motion come through dispatchKeyEvent and
+           dispatchGenericMotionEvent (issue 61). */
+        input = new GameInput(this);
         touchOnly = "always".equals(getIntent().getStringExtra("touchControls"));
-        if (!touchOnly) controls.announceGamepad();
-        root.addView(controls);
+        if (!touchOnly) input.announceGamepad();
         /* The on-screen pad (port.json: touch_controls, touch_controls_alpha) shows only without a controller in
            "auto"; for tests the intent extra "touchControls" set to "always" shows it with one too and wins over
            the option (am start ... --es touchControls always). */
@@ -466,6 +370,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         pad.latchBlockedBy = TouchPad.LT;
         /* touch_camera: the right stick where the finger lands ("stick") or the finger's swipe ("swipe") */
         pad.camera = TouchPad.Options.camera(android.system.Os.getenv("PORT_OPTION_TOUCH_CAMERA"));
+        /* Swipes deflect the right stick (TouchPad's default), not the mouse: while the mouse moves the game ignores
+           the controller's sticks, so walking stopped whenever a swipe turned the camera. */
         touchPad = new TouchPad(this, new TouchPad.Host() {
             @Override public int gameState() { return nativeTouchPadState(); }
             @Override public void pad(boolean active, int buttons, int leftTrigger, int rightTrigger, int lx, int ly, int rx, int ry) {
@@ -474,13 +380,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public void pointer(float x, float y) { nativePointer(x, y, false); }
             @Override public void mouseButton(boolean down) { nativeButton(down); }
             @Override public void mouseWheel(int delta) { nativeMouseWheel(delta); }
-            /* Swipes turn the camera as the touch controls do with the pad hidden (mouse-like deltas, no top
-               speed), not through the right stick. */
-            @Override public boolean look(float dx, float dy, long timeMs) { controls.padLook(dx, dy, timeMs); return true; }
         }, pad);
         root.addView(touchPad, new FrameLayout.LayoutParams(-1, -1));
-        controls.setPadUse(touchPad::padUsed);
-        GameControls.logInputDevices();
+        input.setPadUse(touchPad::padUsed);
+        GameInput.logInputDevices();
         /* The PC game's splash (BmGame/Splash/PC/Splash.bmp, composed at build time by tools/launcher_art.py)
            from Play until the game's first frame, over the surface and the touch controls. */
         int splashImage = getResources().getIdentifier("game_splash", "drawable", getPackageName());
@@ -553,7 +456,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (portPreferences.getString("language", null) == null) {
                 portPreferences.put("language", GameSettings.defaultLanguage(game, java.util.Locale.getDefault()));
                 portPreferences.save();
-                controls.requestSettingsReload();
             }
             if ("dxvk-turnip".equals(renderer)) {
                 File debug = new File(userdata, "tu-debug.txt");
@@ -624,8 +526,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
         surfaceReady = false;
-        controls.release();
-        controls.releaseGamepad(true);
+        input.release();
+        input.releaseGamepad(true);
         nativeSurface(null);
     }
     @Override protected void onResume() {
@@ -641,7 +543,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (touchPad != null) touchPad.stop();
         if (portPreferences != null)
             ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(gamepads);
-        if (controls != null) { controls.release(); controls.releaseGamepad(true); }
+        if (input != null) { input.release(); input.releaseGamepad(true); }
         if (fpsOverlay != null) fpsOverlay.stop();
         if (nativeLoaded) nativePause(true);
         flushPortSettings();
@@ -654,8 +556,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onDestroy() {
         handler.removeCallbacks(progress);
         if (fpsOverlay != null) fpsOverlay.stop();
+        if (input != null) input.destroy();
         flushPortSettings();
-        settingsIO.shutdown();
         super.onDestroy();
     }
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
@@ -664,8 +566,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
     @Override public void onBackPressed() { back(); }
 
-    /** Back before the game started (files or access missing) leads to the launcher; in the game it
-     *  closes the touch layer's panel or is the game's Escape. */
+    /** Back before the game started (files or access missing) leads to the launcher; in the game it is the
+     *  game's Escape. */
     private void back() {
         if (!started) {
             if (launch != null) {
@@ -676,37 +578,36 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             return;
         }
-        if (controls != null && controls.handleBack()) return;
         nativeKey(27, true);
         nativeKey(27, false);
     }
     private long backDownTime = -1;
-    private boolean backConsumed;
+    /** A touch no view took: the on-screen pad hidden in play. It does nothing; it was the left mouse button
+     *  once, which the game takes as an attack. Menus take touches through the pad even while it is hidden. */
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        return started || super.onTouchEvent(event);
+    }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (started && controls != null && controls.gamepadMotion(event)) return true;
+        if (started && input != null && input.gamepadMotion(event)) return true;
         return super.dispatchGenericMotionEvent(event);
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode(), vk = 0;
-        if (started && controls != null && key != KeyEvent.KEYCODE_BACK && controls.gamepadKey(event)) return true;
+        if (started && input != null && key != KeyEvent.KEYCODE_BACK && input.gamepadKey(event)) return true;
         if (key == KeyEvent.KEYCODE_BACK) {
             if (!started) {
                 if (event.getAction() == KeyEvent.ACTION_UP) back();
                 return true;
             }
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                if (backDownTime != event.getDownTime()) {
-                    backDownTime = event.getDownTime();
-                    backConsumed = controls != null && controls.handleBack();
-                }
-                if (!backConsumed) nativeKey(27, true);
+                backDownTime = event.getDownTime();
+                nativeKey(27, true);
                 return true;
             }
             if (event.getAction() == KeyEvent.ACTION_UP) {
                 if (backDownTime == event.getDownTime()) {
-                    if (!backConsumed) nativeKey(27, false);
+                    nativeKey(27, false);
                     backDownTime = -1;
-                    backConsumed = false;
                 }
                 return true;
             }
