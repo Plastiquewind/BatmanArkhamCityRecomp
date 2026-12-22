@@ -1,0 +1,15 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Batman: Arkham City",
+  "wikidata": "Q288811",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "project": "Batman: Arkham City for Android",
+  "status": "released",
+  "targets": ["Android"],
+  "toolchain": "pcrecomp",
+  "approach": "Static recompilation of the 32-bit x86 executable and DLLs to C for ARM64, with a Win32 / Direct3D 9 host and DXVK on Mesa Turnip",
+  "original": { "revision": "Game of the Year Edition (Steam)" },
+  "maintainers": [{ "name": "Plastiquewind", "link": "https://github.com/Plastiquewind" }],
+  "notes": "Work in progress. Android 11 or newer, Adreno GPUs only. Bring your own game files."
+}

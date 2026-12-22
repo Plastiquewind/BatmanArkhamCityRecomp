@@ -3,6 +3,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.recomp.json
 !/.github/
 
 # Release signing key and its password: never published.
