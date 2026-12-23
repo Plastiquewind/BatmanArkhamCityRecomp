@@ -348,19 +348,19 @@
         "pl": "Jakość grafiki"
       },
       "hint": {
-        "en": "Detail level, shadows, ambient occlusion, motion blur, depth of field, light shafts, reflections. Applied at each start; \"As set in the game\" keeps the game's own menu in charge.",
-        "ru": "Детализация, тени, затенение окружения, размытие движения, глубина резкости, лучи света, отражения. Применяется при каждом запуске; «Как в игре» оставляет решение меню самой игры.",
-        "de": "Detailstufe, Schatten, Umgebungsverdeckung, Bewegungsunschärfe, Tiefenschärfe, Lichtstrahlen, Spiegelungen. Gilt bei jedem Start; „Wie im Spiel“ überlässt es dem Menü des Spiels.",
-        "pl": "Poziom szczegółów, cienie, okluzja otoczenia, rozmycie ruchu, głębia ostrości, promienie światła, odbicia. Stosowane przy każdym uruchomieniu; „Jak w grze” zostawia decyzję menu gry."
+        "en": "Low, Medium and High set everything at once; Custom shows each setting. Game default brings back the values the game came with. Applies from the next start.",
+        "ru": "Низкое, среднее и высокое задают всё сразу, «Своё» показывает каждую настройку. «По умолчанию» возвращает исходные значения игры. Действует со следующего запуска.",
+        "de": "Niedrig, Mittel und Hoch stellen alles auf einmal ein; „Eigene“ zeigt jede Einstellung. „Standard des Spiels“ stellt die ursprünglichen Werte wieder her. Gilt ab dem nächsten Start.",
+        "pl": "Niska, Średnia i Wysoka ustawiają wszystko naraz; „Własna“ pokazuje każde ustawienie. „Domyślna gry“ przywraca pierwotne wartości gry. Działa od następnego uruchomienia."
       },
       "choices": [
         {
           "value": "game",
           "title": {
-            "en": "As set in the game",
-            "ru": "Как в игре",
-            "de": "Wie im Spiel",
-            "pl": "Jak w grze"
+            "en": "Game default",
+            "ru": "По умолчанию",
+            "de": "Standard des Spiels",
+            "pl": "Domyślna gry"
           }
         },
         {
@@ -389,8 +389,456 @@
             "de": "Hoch",
             "pl": "Wysoka"
           }
+        },
+        {
+          "value": "custom",
+          "title": {
+            "en": "Custom",
+            "ru": "Своё",
+            "de": "Eigene",
+            "pl": "Własna"
+          }
         }
       ]
+    },
+    {
+      "key": "gfx_antialiasing",
+      "page": "display",
+      "type": "choice",
+      "default": "FXAA-HI",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Anti-aliasing",
+        "ru": "Сглаживание",
+        "de": "Kantenglättung",
+        "pl": "Wygładzanie krawędzi"
+      },
+      "hint": {
+        "en": "FXAA is cheap and softens the picture a little. MSAA costs much more and does nothing with OpenGL ES.",
+        "ru": "FXAA почти бесплатно, но слегка размывает картинку. MSAA намного дороже и не работает с OpenGL ES.",
+        "de": "FXAA kostet wenig und macht das Bild etwas weicher. MSAA kostet viel mehr und wirkt mit OpenGL ES nicht.",
+        "pl": "FXAA kosztuje niewiele i lekko zmiękcza obraz. MSAA kosztuje znacznie więcej i nie działa z OpenGL ES."
+      },
+      "choices": [
+        {
+          "value": "1xMSAA",
+          "title": {
+            "en": "Off",
+            "ru": "Выкл.",
+            "de": "Aus",
+            "pl": "Wył."
+          }
+        },
+        {
+          "value": "FXAA-LO",
+          "title": {
+            "en": "FXAA low",
+            "ru": "FXAA, низкое",
+            "de": "FXAA niedrig",
+            "pl": "FXAA niskie"
+          }
+        },
+        {
+          "value": "FXAA-MED",
+          "title": {
+            "en": "FXAA medium",
+            "ru": "FXAA, среднее",
+            "de": "FXAA mittel",
+            "pl": "FXAA średnie"
+          }
+        },
+        {
+          "value": "FXAA-HI",
+          "title": {
+            "en": "FXAA high",
+            "ru": "FXAA, высокое",
+            "de": "FXAA hoch",
+            "pl": "FXAA wysokie"
+          }
+        },
+        {
+          "value": "2xMSAA",
+          "title": {
+            "en": "MSAA 2x",
+            "ru": "MSAA 2x",
+            "de": "MSAA 2x",
+            "pl": "MSAA 2x"
+          }
+        },
+        {
+          "value": "4xMSAA",
+          "title": {
+            "en": "MSAA 4x",
+            "ru": "MSAA 4x",
+            "de": "MSAA 4x",
+            "pl": "MSAA 4x"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gfx_shadows",
+      "page": "display",
+      "type": "choice",
+      "default": "medium",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Shadows",
+        "ru": "Тени",
+        "de": "Schatten",
+        "pl": "Cienie"
+      },
+      "hint": {
+        "en": "Shadows of characters and moving objects.",
+        "ru": "Тени персонажей и движущихся объектов.",
+        "de": "Schatten von Figuren und beweglichen Objekten.",
+        "pl": "Cienie postaci i ruchomych obiektów."
+      },
+      "choices": [
+        {
+          "value": "off",
+          "title": {
+            "en": "Off",
+            "ru": "Выкл.",
+            "de": "Aus",
+            "pl": "Wył."
+          }
+        },
+        {
+          "value": "low",
+          "title": {
+            "en": "Low",
+            "ru": "Низкое",
+            "de": "Niedrig",
+            "pl": "Niskie"
+          }
+        },
+        {
+          "value": "medium",
+          "title": {
+            "en": "Medium",
+            "ru": "Среднее",
+            "de": "Mittel",
+            "pl": "Średnie"
+          }
+        },
+        {
+          "value": "high",
+          "title": {
+            "en": "High",
+            "ru": "Высокое",
+            "de": "Hoch",
+            "pl": "Wysokie"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gfx_detail",
+      "page": "display",
+      "type": "choice",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Detail level",
+        "ru": "Детализация",
+        "de": "Detailstufe",
+        "pl": "Poziom szczegółów"
+      },
+      "hint": {
+        "en": "How many small objects and effects a scene has.",
+        "ru": "Сколько в сцене мелких объектов и эффектов.",
+        "de": "Wie viele kleine Objekte und Effekte eine Szene hat.",
+        "pl": "Ile drobnych obiektów i efektów ma scena."
+      },
+      "choices": [
+        {
+          "value": "0",
+          "title": {
+            "en": "Low",
+            "ru": "Низкое",
+            "de": "Niedrig",
+            "pl": "Niskie"
+          }
+        },
+        {
+          "value": "1",
+          "title": {
+            "en": "Medium",
+            "ru": "Среднее",
+            "de": "Mittel",
+            "pl": "Średnie"
+          }
+        },
+        {
+          "value": "2",
+          "title": {
+            "en": "High",
+            "ru": "Высокое",
+            "de": "Hoch",
+            "pl": "Wysokie"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gfx_anisotropy",
+      "page": "display",
+      "type": "choice",
+      "default": "4",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Texture filtering",
+        "ru": "Фильтрация текстур",
+        "de": "Texturfilterung",
+        "pl": "Filtrowanie tekstur"
+      },
+      "hint": {
+        "en": "Higher keeps floors and walls sharp at an angle.",
+        "ru": "Чем выше, тем чётче полы и стены под углом.",
+        "de": "Höhere Werte halten Böden und Wände im schrägen Blick scharf.",
+        "pl": "Wyższe wartości zachowują ostrość podłóg i ścian pod kątem."
+      },
+      "choices": [
+        {
+          "value": "2",
+          "title": {
+            "en": "2x",
+            "ru": "2x",
+            "de": "2x",
+            "pl": "2x"
+          }
+        },
+        {
+          "value": "4",
+          "title": {
+            "en": "4x",
+            "ru": "4x",
+            "de": "4x",
+            "pl": "4x"
+          }
+        },
+        {
+          "value": "8",
+          "title": {
+            "en": "8x",
+            "ru": "8x",
+            "de": "8x",
+            "pl": "8x"
+          }
+        },
+        {
+          "value": "16",
+          "title": {
+            "en": "16x",
+            "ru": "16x",
+            "de": "16x",
+            "pl": "16x"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gfx_textures",
+      "page": "display",
+      "type": "choice",
+      "default": "game",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Texture quality",
+        "ru": "Качество текстур",
+        "de": "Texturqualität",
+        "pl": "Jakość tekstur"
+      },
+      "hint": {
+        "en": "Smaller textures for the world and characters: less memory, blurrier surfaces. Menus stay sharp.",
+        "ru": "Уменьшенные текстуры мира и персонажей: меньше памяти, поверхности размытее. Меню остаются чёткими.",
+        "de": "Kleinere Texturen für Welt und Figuren: weniger Speicher, unschärfere Oberflächen. Menüs bleiben scharf.",
+        "pl": "Mniejsze tekstury świata i postaci: mniej pamięci, mniej ostre powierzchnie. Menu pozostają ostre."
+      },
+      "choices": [
+        {
+          "value": "game",
+          "title": {
+            "en": "Game default",
+            "ru": "По умолчанию",
+            "de": "Standard des Spiels",
+            "pl": "Domyślna gry"
+          }
+        },
+        {
+          "value": "medium",
+          "title": {
+            "en": "Medium",
+            "ru": "Среднее",
+            "de": "Mittel",
+            "pl": "Średnie"
+          }
+        },
+        {
+          "value": "low",
+          "title": {
+            "en": "Low",
+            "ru": "Низкое",
+            "de": "Niedrig",
+            "pl": "Niskie"
+          }
+        }
+      ]
+    },
+    {
+      "key": "gfx_ambient_occlusion",
+      "page": "display",
+      "type": "bool",
+      "default": "0",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Ambient occlusion",
+        "ru": "Фоновое затенение",
+        "de": "Umgebungsverdeckung",
+        "pl": "Okluzja otoczenia"
+      },
+      "hint": {
+        "en": "Soft shading in corners and between objects.",
+        "ru": "Мягкие тени в углах и между объектами.",
+        "de": "Weiche Schatten in Ecken und zwischen Objekten.",
+        "pl": "Miękkie cieniowanie w rogach i między obiektami."
+      }
+    },
+    {
+      "key": "gfx_bloom",
+      "page": "display",
+      "type": "bool",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Bloom",
+        "ru": "Свечение",
+        "de": "Bloom",
+        "pl": "Poświata"
+      },
+      "hint": {
+        "en": "A glow around bright lights.",
+        "ru": "Ореол вокруг ярких источников света.",
+        "de": "Ein Leuchten um helle Lichter.",
+        "pl": "Poświata wokół jasnych świateł."
+      }
+    },
+    {
+      "key": "gfx_depth_of_field",
+      "page": "display",
+      "type": "bool",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Depth of field",
+        "ru": "Глубина резкости",
+        "de": "Tiefenschärfe",
+        "pl": "Głębia ostrości"
+      },
+      "hint": {
+        "en": "Off frees a lot of GPU time, but the game also loses its colour tones.",
+        "ru": "Без неё нагрузка на GPU заметно ниже, но пропадает и цветовая гамма игры.",
+        "de": "Aus entlastet die GPU deutlich, aber das Spiel verliert auch seine Farbstimmung.",
+        "pl": "Wyłączenie mocno odciąża GPU, ale gra traci też swoją tonację barw."
+      }
+    },
+    {
+      "key": "gfx_motion_blur",
+      "page": "display",
+      "type": "bool",
+      "default": "0",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Motion blur",
+        "ru": "Размытие движения",
+        "de": "Bewegungsunschärfe",
+        "pl": "Rozmycie ruchu"
+      }
+    },
+    {
+      "key": "gfx_light_shafts",
+      "page": "display",
+      "type": "bool",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Light shafts",
+        "ru": "Лучи света",
+        "de": "Lichtstrahlen",
+        "pl": "Promienie światła"
+      }
+    },
+    {
+      "key": "gfx_reflections",
+      "page": "display",
+      "type": "bool",
+      "default": "0",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Reflections",
+        "ru": "Отражения",
+        "de": "Spiegelungen",
+        "pl": "Odbicia"
+      }
+    },
+    {
+      "key": "gfx_lens_flares",
+      "page": "display",
+      "type": "bool",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Lens flares",
+        "ru": "Блики объектива",
+        "de": "Linsenreflexe",
+        "pl": "Flary obiektywu"
+      }
+    },
+    {
+      "key": "gfx_distortion",
+      "page": "display",
+      "type": "bool",
+      "default": "1",
+      "shownWhen": {
+        "graphics": "custom"
+      },
+      "title": {
+        "en": "Distortion",
+        "ru": "Искажения",
+        "de": "Verzerrungen",
+        "pl": "Zniekształcenia"
+      },
+      "hint": {
+        "en": "Heat haze, and the view through glass and smoke.",
+        "ru": "Марево и вид сквозь стекло и дым.",
+        "de": "Hitzeflimmern und der Blick durch Glas und Rauch.",
+        "pl": "Drżenie gorącego powietrza oraz widok przez szkło i dym."
+      }
     },
     {
       "key": "fps_limit",
@@ -748,10 +1196,10 @@
       "pl": "Dane gry: folder zainstalowanej wersji gry ze Steama; używane są tylko BmGame i Engine. Programy gry są wbudowane w port."
     },
     "options": {
-      "en": "The game's other settings are in its own Options menu. Language, resolution, graphics and the frame rate limit chosen here replace the game's values at every start.",
-      "ru": "Остальные настройки — в меню «Настройки» самой игры. Язык, разрешение, графика и ограничение кадров, выбранные здесь, заменяют значения игры при каждом запуске.",
-      "de": "Die übrigen Einstellungen sind im Optionsmenü des Spiels. Hier gewählte Sprache, Auflösung, Grafik und Bildratenbegrenzung ersetzen bei jedem Start die Werte des Spiels.",
-      "pl": "Pozostałe ustawienia są w menu opcji gry. Wybrany tu język, rozdzielczość, grafika i limit klatek zastępują wartości gry przy każdym uruchomieniu."
+      "en": "Language, resolution, graphics and the frame rate limit chosen here replace the game's values at every start. The game has no graphics menu of its own.",
+      "ru": "Язык, разрешение, графика и ограничение кадров, выбранные здесь, заменяют значения игры при каждом запуске. Своего меню графики в игре нет.",
+      "de": "Hier gewählte Sprache, Auflösung, Grafik und Bildratenbegrenzung ersetzen bei jedem Start die Werte des Spiels. Ein eigenes Grafikmenü hat das Spiel nicht.",
+      "pl": "Wybrany tu język, rozdzielczość, grafika i limit klatek zastępują wartości gry przy każdym uruchomieniu. Gra nie ma własnego menu grafiki."
     }
   }
 }

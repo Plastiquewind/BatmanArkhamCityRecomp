@@ -10,27 +10,23 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /** The launcher's game options (port.json "resolution", "graphics" and "game_language") applied to Arkham
  *  City's own settings before each start: BmEngine.ini (what the game reads) and UserEngine.ini (the layer
  *  the game merges in when it regenerates BmEngine.ini); video in [SystemSettings], the language in
  *  [Engine.Engine] Language (the Steam build reads it there, not from Steam). "game" leaves the game's
- *  values, so its own menu stays in charge. When the game has no settings yet, a starting UserEngine.ini is
+ *  resolution and gives the graphics settings their original values back (GraphicsRecord). When the game has no settings yet, a starting UserEngine.ini is
  *  written first (seed). Each file keeps its encoding. */
 final class ArkhamConfig {
     static final String CONFIG = "Documents/WB Games/Batman Arkham City GOTY/BmGame/Config";
 
     private ArkhamConfig() {}
 
-    /** [SystemSettings] values for the two options; empty when both are "game" or unknown. */
-    static Map<String, String> settings(String resolution, String graphics) {
-        return settings(resolution, graphics, null, 0, 0);
-    }
-
-    /** shape: the launcher's picture_shape; "wide" gives the frame the display's shape at the chosen
+    /** [SystemSettings] values for the resolution; empty for "game". shape: the launcher's picture_shape; "wide" gives the frame the display's shape at the chosen
      *  height. displayWidth/displayHeight are the render size passed to the host (VOID_RENDER_*), whose mode list
      *  holds the same shaped sizes, computed the same way. */
-    static Map<String, String> settings(String resolution, String graphics, String shape, int displayWidth, int displayHeight) {
+    static Map<String, String> settings(String resolution, String shape, int displayWidth, int displayHeight) {
         LinkedHashMap<String, String> values = new LinkedHashMap<>();
         int[] size = resolution(resolution, shape, displayWidth, displayHeight);
         if (size != null) {
@@ -40,7 +36,6 @@ final class ArkhamConfig {
             values.put("ScreenPercentage", "100.000000");
             values.put("Fullscreen", "True");   /* False crashes at startup */
         }
-        values.putAll(graphics(graphics));
         return values;
     }
 
@@ -124,28 +119,77 @@ final class ArkhamConfig {
         return v;
     }
 
+    /** The launcher's own settings ("graphics" = custom), each from its option; a value it does not offer counts as the
+     *  Medium one, which is also where every option starts. */
+    static Map<String, String> custom(UnaryOperator<String> option) {
+        LinkedHashMap<String, String> v = new LinkedHashMap<>();
+        String shadows = one(option, "gfx_shadows", "medium", "off", "low", "high");
+        boolean lit = !"off".equals(shadows);
+        v.put("DynamicShadows", lit ? "True" : "False");
+        v.put("LightEnvironmentShadows", lit ? "True" : "False");
+        v.put("MaxShadowResolution", "high".equals(shadows) ? "1024" : "medium".equals(shadows) ? "512" : "256");
+        v.put("DetailMode", one(option, "gfx_detail", "1", "0", "2"));
+        v.put("MaxAnisotropy", one(option, "gfx_anisotropy", "4", "2", "8", "16"));
+        v.put("AmbientOcclusion", on(option, "gfx_ambient_occlusion", false));
+        v.put("Bloom", on(option, "gfx_bloom", true));
+        v.put("DepthOfField", on(option, "gfx_depth_of_field", true));
+        v.put("MotionBlur", on(option, "gfx_motion_blur", false));
+        v.put("LensFlares", on(option, "gfx_lens_flares", true));
+        v.put("Distortion", on(option, "gfx_distortion", true));
+        v.put("bAllowLightShafts", on(option, "gfx_light_shafts", true));
+        v.put("Reflections", on(option, "gfx_reflections", false));
+        /* One key for both kinds: the game derives MaxMultisamples and PostProcessAAType from it. */
+        v.put("MultisampleMode", one(option, "gfx_antialiasing", "FXAA-HI", "1xMSAA", "FXAA-LO", "FXAA-MED", "2xMSAA", "4xMSAA"));
+        return v;
+    }
+
+    /** How much smaller the world's textures are: 1, 2 or 4. Only with custom settings. */
+    static int textureDivisor(UnaryOperator<String> option) {
+        if (!"custom".equals(option.apply("graphics"))) return 1;
+        String textures = one(option, "gfx_textures", "game", "medium", "low");
+        return "low".equals(textures) ? 4 : "medium".equals(textures) ? 2 : 1;
+    }
+
+    private static String one(UnaryOperator<String> option, String key, String normal, String... others) {
+        String value = option.apply(key);
+        return value != null && Arrays.asList(others).contains(value) ? value : normal;
+    }
+
+    private static String on(UnaryOperator<String> option, String key, boolean normal) {
+        String value = option.apply(key);
+        return (value == null || value.isEmpty() ? normal : "1".equals(value) || "true".equals(value)) ? "True" : "False";
+    }
+
+    /** The graphics choice, a preset or the player's own settings, into both files; "game" gives them their original
+     *  values back. option reads a launcher option by key. Returns how many files changed. */
+    static int graphics(File userdata, UnaryOperator<String> option) throws IOException {
+        String choice = option.apply("graphics");
+        Map<String, String> wanted = "custom".equals(choice) ? custom(option) : graphics(choice);
+        return new GraphicsRecord(new File(userdata, CONFIG), new File(userdata, "graphics-originals.properties"),
+            "BmEngine.ini", "UserEngine.ini", shipped(), Arrays.asList(graphics("low"), graphics("medium"), graphics("high")))
+            .apply(wanted, textureDivisor(option));
+    }
+
+    /** What the game's DefaultEngine.ini and BaseEngine.ini give these keys, and the anti-aliasing this port starts
+     *  with (seed). */
+    static Map<String, String> shipped() {
+        LinkedHashMap<String, String> v = new LinkedHashMap<>(graphics("high"));
+        v.put("MaxAnisotropy", "4");
+        v.put("Bloom", "True");
+        v.put("MaxShadowResolution", "1120");
+        v.put("MultisampleMode", "FXAA-HI");
+        return v;
+    }
+
     /** The localization folders of BmGame/Localization the launcher offers (port.json "game_language"). */
     static final String[] LANGUAGES = {"INT", "FRA", "DEU", "ITA", "ESN", "ESM", "POR", "POL", "RUS", "JPN", "KOR"};
 
-    /** Applies the options to both files under userdata; returns how many files changed. */
-    static int apply(File userdata, String resolution, String graphics) throws IOException {
-        return apply(userdata, resolution, graphics, null);
-    }
-
-    static int apply(File userdata, String resolution, String graphics, String language) throws IOException {
-        return apply(userdata, resolution, graphics, language, 0);
-    }
-
-    /** fps: the port's frame cap; above 60 the game's own smoother (MaxSmoothedFrameRate 62) would stop it
+    /** Applies the options to both files under userdata; returns how many files changed. fps: the port's frame cap; above 60 the game's own smoother (MaxSmoothedFrameRate 62) would stop it
      *  first, so its ceiling goes to the cap + 2 (62 at or below 60, the game's value). 0 leaves it. */
-    static int apply(File userdata, String resolution, String graphics, String language, int fps) throws IOException {
-        return apply(userdata, resolution, graphics, language, fps, null, 0, 0);
-    }
-
-    static int apply(File userdata, String resolution, String graphics, String language, int fps,
+    static int apply(File userdata, String resolution, String language, int fps,
                      String shape, int displayWidth, int displayHeight) throws IOException {
         Map<String, Map<String, String>> sections = new LinkedHashMap<>();
-        Map<String, String> video = settings(resolution, graphics, shape, displayWidth, displayHeight);
+        Map<String, String> video = settings(resolution, shape, displayWidth, displayHeight);
         if (!video.isEmpty()) sections.put("SystemSettings", video);
         if (shape != null && resolution(resolution) != null)
             sections.put("Engine.LocalPlayer", Collections.singletonMap("AspectRatioAxisConstraint", axisConstraint(shape)));

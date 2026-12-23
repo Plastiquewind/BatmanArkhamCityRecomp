@@ -139,8 +139,9 @@ To publish a release:
 2. Copy the `BmGame` and `Engine` folders of the Steam installation to the device, for example to
    `/sdcard/ArkhamCity/game`, or pack them into a ZIP. In the launcher choose **Folder…** or **ZIP archive…**
    on the **Game** page.
-3. **Play**. The launcher's pages set the game language, resolution and graphics preset, the frame rate limit, the
-   touch camera sensitivity and the size of the game's button bar. The game's settings, saves and logs are in
+3. **Play**. The launcher's pages set the game language, resolution and graphics quality (a preset, or Custom with
+   each setting on its own; the game itself has no graphics menu), the frame rate limit, the touch camera sensitivity
+   and the size of the game's button bar. The game's settings, saves and logs are in
    `Android/data/com.arkhamrecomp.port/files/userdata` (`arkham.log`; an empty `verbose` file there turns on the
    host's verbose log).
 4. **Settings in the game.** Swipe the handle at the edge of the screen inwards, hold Select (Back) on a gamepad, or

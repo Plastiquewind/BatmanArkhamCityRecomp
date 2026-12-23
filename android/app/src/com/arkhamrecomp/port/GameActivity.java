@@ -190,6 +190,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The frame cap: the launcher's "fps_limit" (a number, or "display" for the screen's highest rate),
      *  never above the screen's highest rate; without the launcher 60 (or the nearest screen rate). The host
      *  limits frames to it with every renderer (VOID_FPS_LIMIT, DXVK_FRAME_RATE). */
+    private static String option(String key) {
+        return android.system.Os.getenv("PORT_OPTION_" + key.toUpperCase(java.util.Locale.ROOT));
+    }
+
     private int fpsLimit() { return fpsLimit(android.system.Os.getenv("PORT_OPTION_FPS_LIMIT")); }
 
     private int fpsLimit(String chosen) {
@@ -587,12 +591,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             renderWidth = GameSettings.renderWidth(displayWidth, displayHeight, renderHeight);
             /* Arkham City keeps its own settings (userdata/Documents/WB Games/...). The launcher's resolution,
                graphics and language options go into them here; "game" (or a start without the launcher) leaves the
-               values of the game's own menu. */
+               game's resolution and restores its graphics settings: the game has no menu for them. */
             int written = ArkhamConfig.apply(userdata, android.system.Os.getenv("PORT_OPTION_RESOLUTION"),
-                android.system.Os.getenv("PORT_OPTION_GRAPHICS"), android.system.Os.getenv("PORT_OPTION_GAME_LANGUAGE"),
+                android.system.Os.getenv("PORT_OPTION_GAME_LANGUAGE"),
                 /* The menu can raise the cap while the game runs: its own smoother then allows the display's rate. */
                 launch != null && launch.overlayMenu() ? fpsLimit("display") : fpsLimit(),
                 android.system.Os.getenv("PORT_OPTION_PICTURE_SHAPE"), renderWidth, renderHeight);
+            int graphics = ArkhamConfig.graphics(userdata, GameActivity::option);
+            android.util.Log.i("Arkham", "graphics " + option("graphics") + ": " + graphics + " settings file(s) changed");
             String camera = android.system.Os.getenv("PORT_OPTION_CAMERA_SENSITIVITY");
             try {
                 if (camera != null && !camera.trim().isEmpty() && ArkhamConfig.cameraSpeed(userdata, Integer.parseInt(camera.trim()))) ++written;
