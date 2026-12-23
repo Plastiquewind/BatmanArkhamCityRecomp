@@ -143,6 +143,11 @@ To publish a release:
    touch camera sensitivity and the size of the game's button bar. The game's settings, saves and logs are in
    `Android/data/com.arkhamrecomp.port/files/userdata` (`arkham.log`; an empty `verbose` file there turns on the
    host's verbose log).
+4. **Settings in the game.** Swipe the handle at the edge of the screen inwards, hold Select (Back) on a gamepad, or
+   press Android's Back key: a settings menu opens over the game, which stands still meanwhile. The frame rate
+   limit, FPS counter, on-screen controls, rumble, camera sensitivity and button bar size change at once, and the
+   on-screen pad's buttons can be moved and resized. Back, B or a tap beside the menu closes it. A keyboard's Escape
+   key still goes to the game.
 
 ## Checks
 

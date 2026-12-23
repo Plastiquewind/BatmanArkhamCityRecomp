@@ -82,8 +82,9 @@ public class PadCheck {
         run_java(self, program, 'PadCheck')
 
     def test_activity_back_edge_ownership(self):
-        dispatch = self._method((APP / 'GameActivity.java').read_text(encoding='utf-8'),
-                                '@Override public boolean dispatchKeyEvent')
+        activity = (APP / 'GameActivity.java').read_text(encoding='utf-8')
+        dispatch = '\n'.join(self._method(activity, name) for name in (
+            '@Override public boolean dispatchKeyEvent', 'private boolean gameKey', 'private void releaseKeys'))
         program = r'''
 class KeyEvent {
     static final int ACTION_DOWN=0,ACTION_UP=1,KEYCODE_BACK=4,KEYCODE_ESCAPE=111,KEYCODE_A=29,KEYCODE_Z=54,
@@ -98,7 +99,13 @@ class ActivityBase { public boolean dispatchKeyEvent(KeyEvent event){return fals
 class Input {
     int pads;boolean gamepadKey(KeyEvent event){if(event.getKeyCode()!=KeyEvent.KEYCODE_BUTTON_A)return false;++pads;return true;}
 }
+/* The settings menu over the game: takes Back, and everything while it is open. */
+class Menu {
+    boolean open;
+    boolean key(KeyEvent event){if(event.getKeyCode()==KeyEvent.KEYCODE_BACK){if(event.getAction()==1)open=!open;return true;}return open;}
+}
 public class ActivityBackCheck extends ActivityBase {
+    Menu overlay;final java.util.BitSet keysDown=new java.util.BitSet();
     Input input=new Input();long backDownTime=-1;boolean started=true;int launcher;
     void back(){++launcher;}
     final java.util.ArrayList<Integer> nativeEdges=new java.util.ArrayList<>();
@@ -119,6 +126,15 @@ public class ActivityBackCheck extends ActivityBase {
         assert view.dispatchKeyEvent(new KeyEvent(0,19,700))&&view.dispatchKeyEvent(new KeyEvent(1,19,700))&&view.dispatchKeyEvent(new KeyEvent(0,61,701));
         assert view.nativeEdges.equals(java.util.Arrays.asList(0x26,-0x26,9));
         view.nativeEdges.clear();assert view.dispatchKeyEvent(new KeyEvent(0,96,702))&&view.input.pads==1&&view.nativeEdges.isEmpty();
+        // Back and A held while the settings menu appears: let go once, and nothing reaches the game behind it.
+        view.releaseKeys();view.nativeEdges.clear();view.deliver(0,4,750);view.deliver(0,29,751);
+        view.overlay=new Menu();assert view.deliver(1,4,750)&&view.overlay.open;view.releaseKeys();
+        assert view.nativeEdges.equals(java.util.Arrays.asList(27,65,-27,-65)):view.nativeEdges;
+        view.nativeEdges.clear();view.releaseKeys();assert view.deliver(1,29,751)&&view.deliver(0,111,760)&&view.nativeEdges.isEmpty();
+        // Closed again, a keyboard's Escape is the game's and Back is not.
+        assert view.deliver(0,4,770)&&view.deliver(1,4,770)&&!view.overlay.open&&view.nativeEdges.isEmpty();
+        assert view.deliver(0,111,780)&&view.deliver(1,111,780)&&view.nativeEdges.equals(java.util.Arrays.asList(27,-27));
+        view.overlay=null;view.backDownTime=-1;view.nativeEdges.clear();
         // Before the game started, Back (UP) leads to the launcher once and reaches no game.
         view.started=false;assert view.dispatchKeyEvent(new KeyEvent(0,4,800))&&view.launcher==0;
         assert view.dispatchKeyEvent(new KeyEvent(1,4,800))&&view.launcher==1&&view.nativeEdges.isEmpty();

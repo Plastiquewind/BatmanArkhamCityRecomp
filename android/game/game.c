@@ -1,4 +1,5 @@
 /* Batman: Arkham City's answers to the generic host (port_game.h): its tables and hooks. */
+#include <jni.h>
 #include <string.h>
 #include <strings.h>
 #include <stdlib.h>
@@ -62,6 +63,20 @@ void port_game_frame(void)
 {
     ac_probe_tick();
     ac_gameplay_tick();
+    ac_camera_tick();
+}
+
+/* camera_sensitivity and button_bar_scale from the menu over the running game (GameActivity). */
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeCameraSpeed)(JNIEnv *env, jclass type, jint percent)
+{
+    (void)env; (void)type;
+    ac_camera_speed(percent);
+}
+
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeButtonBar)(JNIEnv *env, jclass type, jint percent)
+{
+    (void)env; (void)type;
+    ac_button_bar(percent);
 }
 
 int port_game_state(void) { return ac_gameplay_state(); }

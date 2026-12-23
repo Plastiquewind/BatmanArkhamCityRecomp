@@ -19,6 +19,12 @@ uint32_t ac_bool_mask(uint32_t property);
 int ac_read_bool(uint32_t object, uint32_t property);
 void ac_probe_tick(void);
 
+/* Changes from the menu over the running game: any thread sets them, the game thread's next tick applies them. The
+ * right stick's camera speed is in percent of the game's own, the button prompts' size from 100 to 120 percent. */
+void ac_camera_speed(int percent);
+void ac_camera_tick(void);
+void ac_button_bar(int percent);
+
 /* The player's situation, polled on the game thread (ac_gameplay_tick) and read from any thread. */
 enum {
     AC_STATE_UNKNOWN = -1,

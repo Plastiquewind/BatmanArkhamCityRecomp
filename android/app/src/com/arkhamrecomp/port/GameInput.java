@@ -194,7 +194,12 @@ final class GameInput {
     private boolean rumblePolling;
     /** The system vibrator is rumbling for built-in controls (so a stop cancels it, and only then). */
     private boolean systemRumble;
-    private static final boolean DEVICE_RUMBLE=!"0".equals(android.system.Os.getenv("PORT_OPTION_DEVICE_RUMBLE"));
+    private boolean deviceRumble=!"0".equals(android.system.Os.getenv("PORT_OPTION_DEVICE_RUMBLE"));
+    /** The launcher's device_rumble, changed while the game runs. */
+    void deviceRumble(boolean on) {
+        if(!on)rumble(0);
+        deviceRumble=on;
+    }
     private final Runnable rumblePoll=new Runnable() {
         @Override public void run() {
             rumble(padPresent&&focused?GameActivity.nativeRumble():0);
@@ -217,7 +222,7 @@ final class GameInput {
         if(device==null){systemRumble(0,stop);return;}
         try {
             if(!padHasVibrator(device)) {
-                if(!DEVICE_RUMBLE)return;
+                if(!deviceRumble)return;
                 if(!stop&&!device.getDescriptor().equals(deviceRumbleLogged)) {
                     deviceRumbleLogged=device.getDescriptor();
                     android.util.Log.i("Arkham","gamepad rumble through the device's vibrator ("+device.getName()+" has none)");

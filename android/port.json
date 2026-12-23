@@ -17,6 +17,7 @@
     "allFilesAccess": true,
     "autoLaunch": false,
     "adrenoOnly": true,
+    "overlayMenu": true,
     "processes": {
       "launcher": ":launcher"
     },
@@ -460,10 +461,16 @@
       "type": "choice",
       "default": "0",
       "title": {
-        "en": "FPS counter in the top left corner of the game (every renderer)",
-        "ru": "Счётчик FPS в левом верхнем углу игры (в любом режиме рендера)",
-        "de": "FPS-Anzeige oben links im Spiel (mit jedem Renderer)",
-        "pl": "Licznik FPS w lewym górnym rogu gry (w każdym trybie renderowania)"
+        "en": "FPS counter",
+        "ru": "Счётчик FPS",
+        "de": "FPS-Anzeige",
+        "pl": "Licznik FPS"
+      },
+      "hint": {
+        "en": "In the top left corner of the game, with every renderer.",
+        "ru": "В левом верхнем углу игры, в любом режиме рендера.",
+        "de": "Oben links im Spiel, mit jedem Renderer.",
+        "pl": "W lewym górnym rogu gry, w każdym trybie renderowania."
       },
       "choices": [
         {

@@ -141,6 +141,23 @@ uint32_t ac_property(uint32_t cls, const char *name)
     return 0;
 }
 
+/* A property found by its owner in the object array. The chain ac_property walks holds only the native properties of
+ * some classes (the input classes among them); this one passes over every object, so call it once, not every frame. */
+static uint32_t member(uint32_t owner, const char *name)
+{
+    if (!ac_object_count()) return 0;
+    for (unsigned depth = 0; owner && depth < 64; ++depth) {
+        for (uint32_t i = 0; i < ac.count; ++i) {
+            uint32_t object = at(ac.objects + i * 4);
+            if (object && at(object + ac.outer) == owner && name_is(at(object + ac.name), name)) return object;
+        }
+        uint32_t next = at(owner + ac.super);
+        if (next == owner) break;
+        owner = next;
+    }
+    return 0;
+}
+
 uint32_t ac_property_offset(uint32_t property)
 { return property && void_vm_readable(property + ac.offset, 2) ? MEM16(property + ac.offset) : 0xFFFFFFFFu; }
 uint32_t ac_bool_mask(uint32_t property) { return property ? at(property + ac.mask) : 0; }
@@ -552,9 +569,11 @@ int ac_gameplay_state(void) { return __atomic_load_n(&gameplay_state, __ATOMIC_A
 #define GFX_SET_VARIABLE_NUMBER 0x17Cu
 #define GFX_VIEW_VISIBLE_FRAME_RECT 0x7Cu
 static int bar_scale = -1;   /* percent */
+static int bar_chosen;       /* a new percent from the menu over the game, 0 without one */
 static uint32_t scaled_view[8];   /* FGFxMovie of each overlay scaled, a ring, with when it was first scaled */
 static uint64_t scaled_since[8];
 static unsigned scaled_next;
+static int bar_changed;
 static uint32_t path_xscale, path_yscale, path_x, path_y, frame_rect;
 
 /* An FString for a constant path, in guest memory for the game's lifetime. */
@@ -574,6 +593,8 @@ static void set_number(uint32_t movie, uint32_t path, float value)
     (void)void_call_guest_this(at(at(movie) + GFX_SET_VARIABLE_NUMBER), movie, 2, args);
 }
 
+void ac_button_bar(int percent) { __atomic_store_n(&bar_chosen, percent, __ATOMIC_RELEASE); }
+
 static void bar_zoom(void)
 {
     if (bar_scale < 0) {
@@ -581,12 +602,20 @@ static void bar_zoom(void)
         int value = option && *option ? atoi(option) : 120;
         bar_scale = value >= 100 && value <= 120 ? value : 120;
         void_log("[ac] button bar scale %d%%", bar_scale);
-        if (bar_scale != 100) {
-            path_xscale = guest_fstring("_root._xscale"); path_yscale = guest_fstring("_root._yscale");
-            path_x = guest_fstring("_root._x"); path_y = guest_fstring("_root._y"); frame_rect = void_galloc(16);
-        }
     }
-    if (bar_scale == 100 || !gp.front_class || !path_xscale || !path_yscale || !path_x || !path_y || !frame_rect) return;
+    int chosen = __atomic_exchange_n(&bar_chosen, 0, __ATOMIC_ACQ_REL);
+    if (chosen >= 100 && chosen <= 120 && chosen != bar_scale) {
+        bar_scale = chosen;
+        bar_changed = 1;   /* from here on 100 is set too */
+        memset(scaled_view, 0, sizeof scaled_view);
+        void_log("[ac] button bar scale %d%%", bar_scale);
+    }
+    if (bar_scale == 100 && !bar_changed) return;
+    if (!frame_rect) {
+        path_xscale = guest_fstring("_root._xscale"); path_yscale = guest_fstring("_root._yscale");
+        path_x = guest_fstring("_root._x"); path_y = guest_fstring("_root._y"); frame_rect = void_galloc(16);
+    }
+    if (!gp.front_class || !path_xscale || !path_yscale || !path_x || !path_y || !frame_rect) return;
     for (int i = 0; i < gp.movie_count; ++i) {
         uint32_t movie = gp.movies[i];
         if (!instance_of(movie, gp.gfx_class) || at(movie + ac.cls) != gp.front_class) continue;
@@ -695,4 +724,87 @@ void ac_gameplay_tick(void)
         }
         void_log("[ac] state%s%s", state >= 0 ? "" : " ", text);
     }
+}
+
+/* --------------------------------------------------------------- camera speed
+ * UInput::Exec reads "Speed=" out of a binding's command text at every stick event, so a changed text works at once.
+ * The bindings are the ones ArkhamConfig.cameraSpeed writes into BmInput.ini for the next start, with the same
+ * values. Every PlayerInput is changed, the class defaults included: a map load makes new ones from those. */
+static int camera_percent;
+
+void ac_camera_speed(int percent) { __atomic_store_n(&camera_percent, percent, __ATOMIC_RELEASE); }
+
+/* The ANSI text in a guest UTF-16 string from `at_char` on. */
+static int wide_is(uint32_t text, uint32_t length, uint32_t at_char, const char *expected)
+{
+    size_t n = strlen(expected);
+    if (at_char + n > length) return 0;
+    for (size_t i = 0; i < n; ++i) if (MEM16(text + (at_char + (uint32_t)i) * 2) != (uint8_t)expected[i]) return 0;
+    return 1;
+}
+
+static int wide_has(uint32_t text, uint32_t length, const char *expected)
+{
+    for (uint32_t i = 0; i < length; ++i) if (wide_is(text, length, i, expected)) return 1;
+    return 0;
+}
+
+/* One binding's command: its first axis speed, in place, in the digits it has ("1.00" or "1.0"). */
+static int camera_command(uint32_t text, uint32_t length, int percent)
+{
+    static const char turn[] = "Axis aTurn Speed=", look[] = "Axis aLookup Speed=";
+    if (!text || !length || length > 512 || !void_vm_writable(text, length * 2)) return 0;
+    int turns = wide_is(text, length, 0, turn);
+    if (!turns && !wide_is(text, length, 0, look)) return 0;
+    uint32_t start = turns ? sizeof turn - 1 : sizeof look - 1, end = start;
+    while (end < length && (MEM16(text + end * 2) == '.' || (MEM16(text + end * 2) >= '0' && MEM16(text + end * 2) <= '9'))) ++end;
+    if (end - start < 3 || end - start > 8 || MEM16(text + (start + 1) * 2) != '.') return 0;
+    float speed = (turns || wide_has(text, length, "aRawRHJoyUp") ? 1.0f : 0.8f) * (float)percent / 100.0f;
+    char digits[16];
+    if (snprintf(digits, sizeof digits, "%.*f", (int)(end - start) - 2, speed) != (int)(end - start)) return 0;
+    for (uint32_t i = 0; i < end - start; ++i) MEM16(text + (start + i) * 2) = (uint8_t)digits[i];
+    return 1;
+}
+
+void ac_camera_tick(void)
+{
+    /* A map load brings a new controller with a new input: the chosen speed goes in again then, whatever the engine
+     * made it from. */
+    static int chosen;
+    static uint32_t controller;
+    if (chosen && gp.pc && gp.pc != controller && !__atomic_load_n(&camera_percent, __ATOMIC_ACQUIRE))
+        ac_camera_speed(chosen);
+    if (!__atomic_load_n(&camera_percent, __ATOMIC_ACQUIRE) || !ac_ready()) return;
+    controller = gp.pc;
+    int percent = __atomic_exchange_n(&camera_percent, 0, __ATOMIC_ACQ_REL), inputs = 0, changed = 0;
+    chosen = percent;
+    uint32_t input = ac_find("PlayerInput", "Class"), bind = ac_find("KeyBind", "ScriptStruct");
+    uint32_t array = member(input, "Bindings"), text = member(bind, "Command"), last = 0;
+    uint32_t bindings = array ? ac_property_offset(array) : 0, command = text ? ac_property_offset(text) : 0;
+    /* The structure's size: its flags share its last word. */
+    for (uint32_t i = 0; bind && i < ac.count; ++i) {
+        uint32_t object = at(ac.objects + i * 4);
+        if (!object || at(object + ac.outer) != bind) continue;
+        uint32_t offset = ac_property_offset(object);
+        if (offset < 256 && offset > last) last = offset;
+    }
+    uint32_t stride = last + 4;
+    if (percent < 1 || percent > 100 || !input || !bindings || !command || last < command + 12 || stride > 64) {
+        void_log("[ac] camera speed %d%%: no key bindings (PlayerInput %08X Bindings+%X KeyBind %08X Command+%X flags+%X)",
+                 percent, input, bindings, bind, command, last);
+        return;
+    }
+    for (uint32_t i = 0; i < ac.count; ++i) {
+        uint32_t object = at(ac.objects + i * 4), data, count;
+        if (!is_object(object) || !class_chain_has(at(object + ac.cls), input)) continue;
+        if (!rd32(object + bindings, &data) || !rd32(object + bindings + 4, &count) || !count || count > 4096 ||
+            !void_vm_readable(data, count * stride)) continue;
+        ++inputs;
+        for (uint32_t k = 0; k < count; ++k) {
+            uint32_t entry = data + k * stride;
+            if (!name_is(at(entry), "XboxTypeS_RightX") && !name_is(at(entry), "XboxTypeS_RightY")) continue;
+            changed += camera_command(at(entry + command), at(entry + command + 4), percent);
+        }
+    }
+    void_log("[ac] camera speed %d%%: %d bindings of %d inputs", percent, changed, inputs);
 }
