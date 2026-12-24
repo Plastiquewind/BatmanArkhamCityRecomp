@@ -32,6 +32,12 @@ public class GraphicsCheck {
         + "MaxShadowResolution=777\r\nTEXTUREGROUP_World=(MinLODSize=256,MaxLODSize=1024,LODBias=0)\r\n"
         + "TEXTUREGROUP_UI=(MinLODSize=1,MaxLODSize=4096,LODBias=0)\r\n\r\n[Other]\r\nA=\u00e9\r\n";
     static final String USER = "[SystemSettings]\r\nFullscreen=True\r\n\r\n[Last]\r\nB=1\r\n";
+    /** A preset as builds up to 0.2.0 wrote it: low had no depth of field. */
+    static Map<String, String> earlier(String preset) {
+        Map<String, String> v = new HashMap<>(ArkhamConfig.graphics(preset));
+        if ("low".equals(preset)) v.put("DepthOfField", "False");
+        return v;
+    }
     static void fresh() throws Exception {
         new File(data, "graphics-originals.properties").delete();
         write(main, MAIN, false);
@@ -50,6 +56,7 @@ public class GraphicsCheck {
         check(start("graphics", "low") == 2, "a preset goes into both files");
         check("256".equals(get(main, "MaxShadowResolution")) && "0".equals(get(user, "DetailMode")), "low values");
         check(GraphicsRecord.read(main).contains("[Engine.Engine]\r\nBloom=keep"), "other sections stay");
+        check("True".equals(get(main, "DepthOfField")), "low keeps the colour grading, which goes with depth of field");
         check(start("graphics", "low") == 0, "the second start changes nothing");
         start("graphics", "custom", "gfx_shadows", "off", "gfx_bloom", "0", "gfx_textures", "low", "gfx_detail", "bogus");
         check("False".equals(get(main, "DynamicShadows")) && "False".equals(get(user, "Bloom")), "custom values");
@@ -79,10 +86,11 @@ public class GraphicsCheck {
         /* An update from a build that kept no record. */
         for (String old : new String[]{"low", "medium", "high"}) {
             fresh();
-            write(main, GraphicsRecord.put(MAIN, ArkhamConfig.graphics(old)), false);
-            write(user, GraphicsRecord.put(USER, ArkhamConfig.graphics(old)), true);
+            write(main, GraphicsRecord.put(MAIN, earlier(old)), false);
+            write(user, GraphicsRecord.put(USER, earlier(old)), true);
             start("graphics", "game");
             check(ArkhamConfig.shipped().get("MaxAnisotropy").equals(get(main, "MaxAnisotropy")), old + " of an older build becomes the shipped value");
+            check("True".equals(get(main, "DepthOfField")) && get(user, "DepthOfField") == null, "depth of field is back after " + old);
             check(get(user, "MaxAnisotropy") == null && "True".equals(get(user, "Fullscreen")), "and leaves the user layer");
         }
         System.out.println("graphics settings: presets, custom, record and restore work");

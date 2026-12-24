@@ -76,7 +76,7 @@ final class ArkhamConfig {
                 v.put("DynamicShadows", "False");
                 v.put("LightEnvironmentShadows", "False");
                 v.put("MotionBlur", "False");
-                v.put("DepthOfField", "False");
+                v.put("DepthOfField", "True");
                 v.put("AmbientOcclusion", "False");
                 v.put("bAllowLightShafts", "False");
                 v.put("LensFlares", "False");
@@ -160,13 +160,21 @@ final class ArkhamConfig {
         return (value == null || value.isEmpty() ? normal : "1".equals(value) || "true".equals(value)) ? "True" : "False";
     }
 
+    /** The low preset as builds up to 0.2.0 wrote it, without depth of field. That also switched off the game's colour
+     *  grading, so the preset keeps it on now; installs that still carry the old values have to be recognised. */
+    static Map<String, String> earlierLow() {
+        LinkedHashMap<String, String> v = new LinkedHashMap<>(graphics("low"));
+        v.put("DepthOfField", "False");
+        return v;
+    }
+
     /** The graphics choice, a preset or the player's own settings, into both files; "game" gives them their original
      *  values back. option reads a launcher option by key. Returns how many files changed. */
     static int graphics(File userdata, UnaryOperator<String> option) throws IOException {
         String choice = option.apply("graphics");
         Map<String, String> wanted = "custom".equals(choice) ? custom(option) : graphics(choice);
         return new GraphicsRecord(new File(userdata, CONFIG), new File(userdata, "graphics-originals.properties"),
-            "BmEngine.ini", "UserEngine.ini", shipped(), Arrays.asList(graphics("low"), graphics("medium"), graphics("high")))
+            "BmEngine.ini", "UserEngine.ini", shipped(), Arrays.asList(earlierLow(), graphics("medium"), graphics("high")))
             .apply(wanted, textureDivisor(option));
     }
 
