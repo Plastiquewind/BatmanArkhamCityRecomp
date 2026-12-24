@@ -95,6 +95,7 @@
       "renderers": [
         "dxvk-turnip",
         "dxvk",
+        "dxvk-panvk",
         "gles"
       ],
       "intro": {
@@ -172,6 +173,28 @@
           "ru": "DXVK на системном драйвере Vulkan. Нужны Vulkan 1.3 и поддержка текстур DXT (BC) в драйвере.",
           "de": "DXVK auf dem Vulkan-Systemtreiber der GPU. Benötigt Vulkan 1.3 und DXT-(BC-)Texturen im Treiber.",
           "pl": "DXVK na systemowym sterowniku Vulkan. Wymaga Vulkana 1.3 i tekstur DXT (BC) w sterowniku."
+        }
+      },
+      {
+        "id": "dxvk-panvk",
+        "kind": "panvk",
+        "title": "DXVK (PanVK) · experimental",
+        "vulkan": "1.3",
+        "minSdk": 30,
+        "libraries": [
+          "libdxvk_d3d9.so",
+          "libc++_shared.so",
+          "libadrenotools.so",
+          "libhook_impl.so",
+          "libmain_hook.so",
+          "libfile_redirect_hook.so",
+          "libgsl_alloc_hook.so"
+        ],
+        "description": {
+          "en": "DXVK on the PanVK driver you chose. May run faster than OpenGL ES, or not start at all.",
+          "ru": "DXVK на выбранном вами драйвере PanVK. Может работать быстрее OpenGL ES, а может и не запуститься.",
+          "de": "DXVK auf dem von Ihnen gewählten PanVK-Treiber. Läuft vielleicht schneller als OpenGL ES, startet vielleicht gar nicht.",
+          "pl": "DXVK na wybranym przez Ciebie sterowniku PanVK. Może działać szybciej niż OpenGL ES albo wcale się nie uruchomić."
         }
       },
       {

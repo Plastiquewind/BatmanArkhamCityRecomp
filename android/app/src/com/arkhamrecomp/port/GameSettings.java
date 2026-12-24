@@ -222,7 +222,7 @@ final class GameSettings {
 
     static boolean nativeFramePacer(String renderer) {
         if ("gles".equals(renderer)) return false;
-        if ("dxvk".equals(renderer) || "dxvk-turnip".equals(renderer)) return true;
+        if ("dxvk".equals(renderer) || "dxvk-turnip".equals(renderer) || "dxvk-panvk".equals(renderer)) return true;
         throw new IllegalArgumentException("Unsupported renderer");
     }
 
