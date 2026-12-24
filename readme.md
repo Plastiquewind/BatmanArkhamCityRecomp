@@ -84,7 +84,8 @@ $env:JAVA_HOME = "C:\Path\To\JDK"
    A full build takes about 15 minutes; after host-only changes, `build_apk.py` takes a minute or two.
    `lift_arkham.py --module <name>` lifts one module again, `--function 0x...` single functions.
 
-The native libraries the APK bundles are built from upstream sources; the repository holds no prebuilt binaries.
+The native libraries the APK bundles are built from upstream sources, except the experimental PanVK driver for Mali GPUs,
+which `python ext/android-port-native-libs/tools/fetch_panvk.py` downloads finished; the repository holds no prebuilt binaries.
 `ext/android-port-build/tools/build_android.py` (run by `build_apk.py`) first runs
 `ext/android-port-native-libs/tools/fetch_sources.py`, which downloads the pinned sources
 (`ext/android-port-native-libs/dependencies-sources.json`: Mesa, DXVK, OpenAL Soft, Oboe) into

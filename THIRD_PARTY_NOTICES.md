@@ -96,6 +96,17 @@ Turnip from it, unmodified, with meson and the NDK (the options are in that tool
 hooks from the sources above, and packages the driver as `libport_turnip.so`. A Turnip driver the player chooses
 in the launcher is the player's own file and is not distributed with the port.
 
+## PanVK
+
+| Component | Revision/version | License | Notice |
+| --- | --- | --- | --- |
+| Mesa PanVK Vulkan driver for Arm Mali GPUs, built and patched by faux123 | PanVK faux123 universal 2.0.0 (Mesa 26.3.0-devel, `5a07217f`, with the patches of zenithblue-oss/panvk-kbase-android) | MIT | `ext/android-port-native-libs/reference/panvk/PanVK-LICENSE.txt`, shipped in the APK |
+
+`ext/android-port-native-libs/tools/fetch_panvk.py` downloads the finished driver from
+[its author's release](https://github.com/faux123/panvk-faux123-driver-ace/releases/tag/v2.0.0), checks it against the hash
+in `dependencies-panvk.json` and packages it unchanged as `libport_panvk.so`. The author's own patches are not public as
+source.
+
 ## AMD FidelityFX
 
 FSR1 EASU/RCAS use AMD's scalar kernels, adapted to Shader Model 3 with individual texture
