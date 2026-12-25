@@ -51,6 +51,8 @@ movies), gameplay, saves (the game's Steam Remote Storage, kept as files), sound
 gamepad work. Touch: an on-screen pad shows during play when no controller is connected, and menus take taps,
 drags and swipes. Performance is the main open front.
 
+The experimental PanVK renderer was tested on one Mali device, a Samsung Galaxy S21 (Exynos 2100, Mali-G78).
+
 ## Requirements
 
 - Windows 10 or 11 (x64) with the Steam version of Batman: Arkham City GOTY installed.
