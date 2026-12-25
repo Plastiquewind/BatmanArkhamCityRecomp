@@ -38,6 +38,9 @@
  * fails in Turnip's GMEM (tiled) path on the Adreno 650 and DXVK then deadlocks in finishCmdLists ->
  * waitForIdle (nolrz and noubwc alone do not help). */
 #define PORT_TURNIP_SYSMEM 1
+/* On PanVK a signal wakes only the waits on its object (threads.c). The game signals an event after every render command,
+ * and waking every wait on several objects each time took about a tenth of the game thread's time in a full scene. */
+#define PORT_TARGETED_WAKES_PANVK 1
 
 /* ------------------------------------------------------------- tables */
 /* System DLLs the host answers itself besides its own list (pe.c): no file is looked for. */

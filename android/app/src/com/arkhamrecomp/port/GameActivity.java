@@ -536,11 +536,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         });
         setContentView(root);
         String requested = getIntent().getStringExtra("renderer");
-        if ("gles".equals(requested) || "dxvk".equals(requested) || "dxvk-turnip".equals(requested)) {
+        if ("gles".equals(requested) || "dxvk".equals(requested) || "dxvk-turnip".equals(requested) || "dxvk-panvk".equals(requested)) {
             renderer = requested;
         } else {
             String saved = portPreferences.getString("renderer", "dxvk-turnip");
-            renderer = "dxvk".equals(saved) || "gles".equals(saved) ? saved : "dxvk-turnip";
+            renderer = "dxvk".equals(saved) || "gles".equals(saved) || "dxvk-panvk".equals(saved) ? saved : "dxvk-turnip";
             startIfReady();
         }
     }
@@ -586,6 +586,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 File debug = new File(userdata, "tu-debug.txt");
                 if (!debug.exists() && !debug.createNewFile()) throw new IOException("Cannot create driver diagnostics file");
             }
+            /* DXVK on PanVK: this game draws its shadow volumes the way the shared code's box needs
+               (panvk_tuning.h). userdata/env.txt can still say otherwise. */
+            if ("dxvk-panvk".equals(renderer)) {
+                try { android.system.Os.setenv("VOID_SHADOW_VOLUME_BOXES", "1", true); }
+                catch (android.system.ErrnoException error) { android.util.Log.w("Arkham", "PanVK setting: " + error); }
+            }
             /* The display's resolution: the render scale lowers only the 3D scene, never the interface. */
             renderHeight = displayHeight;
             renderWidth = GameSettings.renderWidth(displayWidth, displayHeight, renderHeight);
@@ -630,7 +636,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         /* The splash says the game is loading; the label stays for messages (errors, the game's exit code). */
         if (splash != null) status.setVisibility(View.GONE);
         else status.setText(say("Loading Batman: Arkham City — ", "Загрузка Batman: Arkham City — ", "Batman: Arkham City wird geladen — ",
-            "Wczytywanie Batman: Arkham City — ") + ("dxvk-turnip".equals(renderer) ? "DXVK (Turnip)" : renderer.startsWith("dxvk") ? "DXVK (Vulkan)" : "OpenGL ES") + "…");
+            "Wczytywanie Batman: Arkham City — ") + ("dxvk-turnip".equals(renderer) ? "DXVK (Turnip)" : "dxvk-panvk".equals(renderer) ? "DXVK (PanVK)" : renderer.startsWith("dxvk") ? "DXVK (Vulkan)" : "OpenGL ES") + "…");
         handler.post(progress);
     }
 
