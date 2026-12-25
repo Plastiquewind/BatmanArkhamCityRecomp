@@ -53,7 +53,7 @@ body:
     id: gpu
     attributes:
       label: GPU
-      description: The launcher's Diagnostics page shows it on the GPU line. Phones with a Snapdragon chip have an Adreno GPU; most with a MediaTek, Google Tensor or older Exynos chip have a Mali one.
+      description: The launcher's Diagnostics page shows it on the GPU line. Phones with a Snapdragon chip have an Adreno GPU. Most phones with a MediaTek, Google Tensor or older Exynos chip have a Mali one.
       options:
         - Adreno
         - Mali or Immortalis (experimental)
