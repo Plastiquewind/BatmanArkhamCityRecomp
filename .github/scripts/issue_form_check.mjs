@@ -2,7 +2,8 @@
 //
 //   node issue_form_check.mjs check    a new issue was opened (GITHUB_EVENT_PATH): label it "needs-triage"; when the
 //                                      body is not a form or a required field is empty, also label it "needs-form"
-//                                      and comment what is missing; label a bug report from a GPU other than
+//                                      and comment what is missing; label a bug report from a Mali or Immortalis
+//                                      GPU "gpu-mali" (experimental support) and one from any other GPU than
 //                                      Adreno "gpu-unsupported" (the label only: closing is the maintainer's call)
 //   node issue_form_check.mjs sweep    for open issues labelled "needs-form": take the label off once the body is
 //                                      complete; close with a comment those whose request is older than GRACE_DAYS
@@ -20,6 +21,7 @@ const MARKER = '<!-- issue-form-check -->';
 const LABEL_TRIAGE = 'needs-triage';
 const LABEL_FORM = 'needs-form';
 const LABEL_GPU = 'gpu-unsupported';
+const LABEL_MALI = 'gpu-mali';
 const GRACE_DAYS = 7;
 
 // Required fields per form, by the label text GitHub writes as "### <label>" in the issue body.
@@ -68,15 +70,20 @@ export function missingFields(body) {
   return FORMS[form].required.filter((heading) => !filled(secs.get(heading)));
 }
 
-// True for a report from a GPU other than Adreno. The GPU line of the pasted diagnostic report decides when it names
-// a GPU ("GPU: Adreno (TM) 740 (Qualcomm); ..."); otherwise the form's GPU field does ("Adreno" or "Other"). The
+// The label for the reporter's GPU, or null for an Adreno one. The GPU line of the pasted diagnostic report decides
+// when it names a GPU ("GPU: Adreno (TM) 740 (Qualcomm); ..."); otherwise the form's GPU field does ("Adreno", "Mali
+// or Immortalis (experimental)" or "Other (not supported)"; "Other" in the form before Mali had its own choice). The
 // feature form has neither, so a feature request is never labelled.
-export function unsupportedGpu(secs) {
+export function gpuLabel(secs) {
   const line = /^[ \t]*GPU:(.*)$/m.exec(secs.get('Diagnostic report') ?? '')?.[1] ?? '';
-  // First, because the launcher ends another GPU's line with "not supported by this port (only Adreno)".
-  if (/mali|immortalis|xclipse|powervr|not supported by this port/i.test(line)) return true;
-  if (/adreno/i.test(line)) return false;
-  return secs.get('GPU') === 'Other';
+  // Mali first: launchers up to 0.2.1 end its line with "not supported by this port (only Adreno)" too. That ending
+  // is also why the other GPUs come before Adreno.
+  if (/mali|immortalis/i.test(line)) return LABEL_MALI;
+  if (/xclipse|powervr|not supported by this port/i.test(line)) return LABEL_GPU;
+  if (/adreno/i.test(line)) return null;
+  const chosen = secs.get('GPU') ?? '';
+  if (chosen.startsWith('Mali')) return LABEL_MALI;
+  return chosen.startsWith('Other') ? LABEL_GPU : null;
 }
 
 async function api(path, options = {}) {
@@ -142,9 +149,10 @@ async function check() {
     return;
   }
 
-  if (unsupportedGpu(secs)) {
-    await addLabels(issue.number, [LABEL_GPU]);
-    console.log(`#${issue.number}: GPU other than Adreno; labelled ${LABEL_GPU}`);
+  const gpu = gpuLabel(secs);
+  if (gpu) {
+    await addLabels(issue.number, [gpu]);
+    console.log(`#${issue.number}: GPU other than Adreno; labelled ${gpu}`);
   }
 
   const missing = missingFields(issue.body);

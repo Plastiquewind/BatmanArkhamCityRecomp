@@ -35,11 +35,15 @@ The port is under development. Its priorities are:
 Everything else is secondary: other drivers on Adreno (the system Vulkan driver, OpenGL ES), touch controls, and
 phones without active cooling. These may work, but get less attention and testing.
 
-**Only Adreno GPUs are supported.** Devices with any other GPU (ARM Mali or Immortalis, Samsung Xclipse, Imagination
-PowerVR and others; this includes most Exynos, MediaTek and Google Tensor devices) may run the port, but problems on
-them are not investigated or fixed, and bug reports from them are closed. The launcher says so once, before the first
-start. Pull requests that fix something on another GPU are considered, but the maintainer has no way to check that
-they work: such a pull request must not change anything on Adreno, must include evidence from the contributor's own
+**Adreno GPUs are supported; Mali GPUs are an experiment.** On ARM Mali and Immortalis GPUs the launcher offers DXVK on
+Mesa's PanVK driver as an experimental renderer, next to OpenGL ES. It may be slow, show glitches or not start at all on
+a given device. Bug reports from Mali devices are welcome and stay open, but they get less attention and may not be fixed.
+
+Devices with any other GPU (Samsung Xclipse, Imagination PowerVR and others) may run the port, but problems on them are
+not investigated or fixed, and bug reports from them are closed. The launcher says so once, before the first start.
+
+Pull requests that fix something on a GPU other than Adreno are considered, but the maintainer can check few such
+devices, if any: such a pull request must not change anything on Adreno, must include evidence from the contributor's own
 device (device, GPU, driver version, before and after), and may break again in a later release without notice.
 
 Tested on a Retroid Pocket 5 (Snapdragon 865, Adreno 650, active cooling). Menus, a new game, cutscenes (CRI
