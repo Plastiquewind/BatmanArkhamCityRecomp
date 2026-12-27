@@ -1613,6 +1613,19 @@ static const void_shim steam_acc_SteamMatchmakingServers VOID_SHIM_SECTION = { "
 static const void_shim steam_acc_SteamGameServer VOID_SHIM_SECTION = { "steam_api.dll", "SteamGameServer", 0, acc_SteamGameServer };
 static const void_shim steam_acc_SteamMasterServerUpdater VOID_SHIM_SECTION = { "steam_api.dll", "SteamMasterServerUpdater", 0, acc_SteamMasterServerUpdater };
 
+/* Who plays: the launcher tells the public name and number of the Steam account it is signed in to; without one, a
+ * made-up player. */
+static const char *persona_name(void) {
+    const char *name = getenv("PORT_STEAM_NAME");
+    return name && *name ? name : "Player";
+}
+
+static uint64_t player_id(void) {
+    const char *text = getenv("PORT_STEAM_ID");
+    uint64_t id = text ? strtoull(text, NULL, 10) : 0;
+    return id >> 32 == STEAM_ID >> 32 ? id : STEAM_ID;   /* only a person's account (public universe, desktop instance) */
+}
+
 static uint32_t guest_str(const char *s) {
     static uint32_t cache[8];
     static const char *keys[8];
@@ -1625,7 +1638,7 @@ int steam_answer(const char *iface, const char *m, uint32_t args, uint32_t ret_p
     if (!strcmp(iface, "SteamRemoteStorage") && steam_storage_answer(m, args, eax, edx)) return 1;
     (void)args;
     if (ret_ptr) {                             /* CSteamID / CGameID by value */
-        uint64_t v = !strcmp(m, "GetSteamID") || !strcmp(m, "GetFriendByIndex") ? STEAM_ID : APP_ID;
+        uint64_t v = !strcmp(m, "GetSteamID") || !strcmp(m, "GetFriendByIndex") ? player_id() : APP_ID;
         MEM32(ret_ptr) = (uint32_t)v;
         MEM32(ret_ptr + 4) = (uint32_t)(v >> 32);
         return 1;
@@ -1649,7 +1662,7 @@ int steam_answer(const char *iface, const char *m, uint32_t args, uint32_t ret_p
         if (!strcmp(m, "GetConnectedUniverse")) { *eax = 1; return 1; }    /* k_EUniversePublic */
     }
     if (!strcmp(iface, "SteamFriends")) {
-        if (!strcmp(m, "GetPersonaName")) { *eax = guest_str("Player"); return 1; }
+        if (!strcmp(m, "GetPersonaName")) { *eax = guest_str(persona_name()); return 1; }
         if (!strcmp(m, "GetPersonaState")) { *eax = 1; return 1; }        /* online */
     }
     if (!strcmp(iface, "SteamUserStats")) {

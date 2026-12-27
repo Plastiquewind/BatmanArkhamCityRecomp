@@ -31,7 +31,7 @@ body = body[:table]
 # Accessors are cdecl with no arguments: RET(o, 0) already pops only the return address.
 for name in names:
     body += f'static const void_shim steam_acc_{name} VOID_SHIM_SECTION = {{ "steam_api.dll", "{name}", 0, acc_{name} }};\n'
-ans = answers[answers.index('static uint32_t guest_str'):]
+ans = answers[answers.index('/* Who plays:'):]
 ans = ans.replace('hle_guest_strdup(s)', 'void_gstrdup(s)')
 # Remote Storage (the game's saves) is answered by files: ext/android-win32-d3d9-host/host/steam_storage.c.
 NL = chr(10)
@@ -40,6 +40,7 @@ assert hook in ans
 ans = ans.replace(hook, hook + '    if (!strcmp(iface, "SteamRemoteStorage") && steam_storage_answer(m, args, eax, edx)) return 1;' + NL, 1)
 head += "int steam_storage_answer(const char *method, uint32_t args, uint32_t *eax, uint32_t *edx);   /* steam_storage.c */" + NL
 consts = re.search(r'#define APP_ID.*?\n(static const uint64_t STEAM_ID.*?\n)', answers, re.S)[0]
+consts = re.sub(r"#define APP_ID.*", "#define APP_ID PORT_STEAM_APP_ID", consts)   # port_game.h
 exports = '''
 /* steam_api.dll's flat functions: cdecl, the caller pops. */
 static void steam_init(void) { void_log("[steam] SteamAPI_Init: a fake Steam (steam.c)"); RET(1, 0); }
