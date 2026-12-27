@@ -18,6 +18,17 @@
     "autoLaunch": false,
     "adrenoOnly": true,
     "overlayMenu": true,
+    "steam": {
+      "appId": 200260,
+      "depots": {
+        "game": [
+          200261
+        ]
+      },
+      "tested": {
+        "200261": "957853014295671009"
+      }
+    },
     "processes": {
       "launcher": ":launcher"
     },

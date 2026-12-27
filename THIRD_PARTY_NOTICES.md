@@ -107,6 +107,31 @@ in the launcher is the player's own file and is not distributed with the port.
 in `dependencies-panvk.json` and packages it unchanged as `libport_panvk.so`. The author's own patches are not public as
 source.
 
+## Shipped Java libraries
+
+The launcher's Steam features (cloud saves, the download of the game) use these libraries. `build_apk.py` downloads them
+from Maven Central, checks each against the SHA-256 in `ext/android-port-launcher/android/steam/libraries.json`, and
+packages only the classes the launcher needs. That file lists every artifact.
+
+| Component | Version | License | Notice shipped in the APK |
+| --- | --- | --- | --- |
+| JavaSteam (`in.dragonbra:javasteam`) | 1.8.0 | MIT | `JavaSteam.txt` |
+| Protocol Buffers for Java | 4.31.1 | BSD-3-Clause | `Protocol Buffers.txt` |
+| Bouncy Castle (`bcprov-jdk18on`) | 1.82 | Bouncy Castle Licence (MIT) | `Bouncy Castle.txt` |
+| SLF4J API | 2.0.17 | MIT | `SLF4J.txt` |
+| ZXing core | 3.5.3 | Apache-2.0 | `Apache-2.0.txt` |
+| Ktor | 3.3.3 | Apache-2.0 | `Apache-2.0.txt` |
+| OkHttp | 5.3.2 | Apache-2.0 | `Apache-2.0.txt` |
+| Okio | 3.16.4 | Apache-2.0 | `Apache-2.0.txt` |
+| Kotlin standard library | 2.2.21 | Apache-2.0 | `Apache-2.0.txt` |
+| kotlinx.coroutines | 1.10.2 | Apache-2.0 | `Apache-2.0.txt` |
+| kotlinx-io | 0.8.0 | Apache-2.0 | `Apache-2.0.txt` |
+| kotlinx.serialization | 1.9.0 | Apache-2.0 | `Apache-2.0.txt` |
+| JetBrains Java annotations | 23.0.0 | Apache-2.0 | `Apache-2.0.txt` |
+| Apache Commons Lang | 3.20.0 | Apache-2.0 | `Apache-2.0.txt` |
+
+The port is not affiliated with Valve. The sign-in happens by QR code in the player's own Steam app.
+
 ## AMD FidelityFX
 
 FSR1 EASU/RCAS use AMD's scalar kernels, adapted to Shader Model 3 with individual texture
