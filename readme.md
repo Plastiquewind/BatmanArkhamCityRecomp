@@ -145,7 +145,7 @@ To publish a release:
    (Incremental installs leave copies of earlier versions behind on some devices until a reboot.)
 2. Copy the `BmGame` and `Engine` folders of the Steam installation to the device, for example to
    `/sdcard/ArkhamCity/game`, or pack them into a ZIP. In the launcher choose **Folder…** or **ZIP archive…**
-   on the **Game** page.
+   on the **Game** page. Or let the launcher download the game, see [Steam](#steam-optional).
 3. **Play**. The launcher's pages set the game language, resolution and graphics quality (a preset, or Custom with
    each setting on its own; the game itself has no graphics menu), the frame rate limit, the touch camera sensitivity
    and the size of the game's button bar. The game's settings, saves and logs are in
@@ -156,6 +156,28 @@ To publish a release:
    limit, FPS counter, on-screen controls, rumble, camera sensitivity and button bar size change at once, and the
    on-screen pad's buttons can be moved and resized. Back, B or a tap beside the menu closes it. A keyboard's Escape
    key still goes to the game.
+
+## Steam (optional)
+
+The port runs without a Steam account. If you sign in on the launcher's **Game** page, you also get:
+
+- **Steam Cloud saves.** Before the game starts, the launcher fetches newer saves; after you quit, it sends yours. If saves
+  changed both on this device and in Steam Cloud, it asks which to go on with and keeps a copy of the others.
+- **Download from Steam.** Instead of copying the game from a PC, the launcher can download it (about 18 GB) to
+  `/sdcard/ArkhamCity/game` or a folder you choose. It waits for Wi-Fi unless you allow mobile data, and can be paused.
+- **Your Steam name** in the game instead of "Player".
+
+Your Steam account must own the game; a copy lent through Steam Families does not count.
+
+**Signing in.** Choose **Sign in to Steam…** and scan the QR code with the Steam app on another phone or tablet, under
+Steam Guard. The launcher never asks for your account name or password. The sign-in is stored encrypted on the device until
+you sign out.
+
+**Good to know.** Quit the game from its own menu: some devices stop the whole app when you swipe it away, and the saves are
+then sent the next time you open the launcher. Copies of replaced saves are in `SteamCloud.backup` and
+`SteamCloud.conflicts`, beside the `SteamCloud` folder in `userdata`. Steam achievements are not supported.
+
+This is not affiliated with or endorsed by Valve.
 
 ## Checks
 
