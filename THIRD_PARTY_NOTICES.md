@@ -117,6 +117,7 @@ packages only the classes the launcher needs. That file lists every artifact.
 | --- | --- | --- | --- |
 | JavaSteam (`in.dragonbra:javasteam`) | 1.8.0 | MIT | `JavaSteam.txt` |
 | Protocol Buffers for Java | 4.31.1 | BSD-3-Clause | `Protocol Buffers.txt` |
+| XZ for Java (`org.tukaani:xz`) | 1.10 | 0BSD | `XZ for Java.txt` |
 | Bouncy Castle (`bcprov-jdk18on`) | 1.82 | Bouncy Castle Licence (MIT) | `Bouncy Castle.txt` |
 | SLF4J API | 2.0.17 | MIT | `SLF4J.txt` |
 | ZXing core | 3.5.3 | Apache-2.0 | `Apache-2.0.txt` |
