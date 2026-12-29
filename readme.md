@@ -170,8 +170,9 @@ The port runs without a Steam account. If you sign in on the launcher's **Game**
 Your Steam account must own the game; a copy lent through Steam Families does not count.
 
 **Signing in.** Choose **Sign in to Steam…** and scan the QR code with the Steam app on another phone or tablet, under
-Steam Guard. The launcher never asks for your account name or password. The sign-in is stored encrypted on the device until
-you sign out.
+Steam Guard. If the Steam app is on this device, or you have none, choose **Use password…** instead and enter your
+account name and password; then approve the sign-in in the Steam app, or enter the code Steam asks for. The password
+goes only to Steam and is not stored. The sign-in is stored encrypted on the device until you sign out.
 
 **Good to know.** Quit the game from its own menu: some devices stop the whole app when you swipe it away, and the saves are
 then sent the next time you open the launcher. Copies of replaced saves are in `SteamCloud.backup` and
