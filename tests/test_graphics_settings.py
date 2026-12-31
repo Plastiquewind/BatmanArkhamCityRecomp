@@ -38,6 +38,25 @@ public class GraphicsCheck {
         if ("low".equals(preset)) v.put("DepthOfField", "False");
         return v;
     }
+    /** The frame for a choice, as "WxH"; shape as the launcher passes it, empty where it hides the option. */
+    static String frame(String resolution, String shape, int width, int height) {
+        Map<String, String> v = ArkhamConfig.settings(resolution, shape, width, height);
+        return v.get("ResX") + "x" + v.get("ResY");
+    }
+    static void shapes() {
+        for (String shape : new String[]{"", null, "wide"}) {
+            check("1080x720".equals(frame("720", shape, 3200, 2136)), "3:2 fills the screen: " + shape);
+            check("1624x1080".equals(frame("1080", shape, 3200, 2136)), "3:2 tablet: " + shape);
+            check("1152x720".equals(frame("720", shape, 1920, 1200)), "16:10 fills the screen: " + shape);
+            check("960x720".equals(frame("720", shape, 1440, 1080)), "4:3 fills the screen: " + shape);
+            check("960x540".equals(frame("540", shape, 1920, 1080)) && "1280x720".equals(frame("720", shape, 1920, 1080))
+                && "1600x900".equals(frame("900", shape, 1920, 1080)) && "1920x1080".equals(frame("1080", shape, 1920, 1080)),
+                "16:9 stays as it was: " + shape);
+        }
+        check("1600x720".equals(frame("720", "wide", 2400, 1080)), "20:9 fills the screen");
+        check("1280x720".equals(frame("720", "16x9", 2400, 1080)), "20:9 with bars when chosen");
+        check(ArkhamConfig.settings("game", "", 1624, 1080).isEmpty(), "the game's own resolution is left alone");
+    }
     static void fresh() throws Exception {
         new File(data, "graphics-originals.properties").delete();
         write(main, MAIN, false);
@@ -49,6 +68,7 @@ public class GraphicsCheck {
         config.mkdirs();
         main = new File(config, "BmEngine.ini");
         user = new File(config, "UserEngine.ini");
+        shapes();
         fresh();
         byte[] before = Files.readAllBytes(main.toPath()), layer = Files.readAllBytes(user.toPath());
         check(start("graphics", "game") == 0 && start() == 0, "the game's default touches nothing");

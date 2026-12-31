@@ -23,7 +23,7 @@ final class ArkhamConfig {
 
     private ArkhamConfig() {}
 
-    /** [SystemSettings] values for the resolution; empty for "game". shape: the launcher's picture_shape; "wide" gives the frame the display's shape at the chosen
+    /** [SystemSettings] values for the resolution; empty for "game". shape: the launcher's picture_shape; all but "16x9" give the frame the display's shape at the chosen
      *  height. displayWidth/displayHeight are the render size passed to the host (VOID_RENDER_*), whose mode list
      *  holds the same shaped sizes, computed the same way. */
     static Map<String, String> settings(String resolution, String shape, int displayWidth, int displayHeight) {
@@ -56,8 +56,10 @@ final class ArkhamConfig {
         return new int[]{GameSettings.renderWidth(displayWidth, displayHeight, size[1]), size[1]};
     }
 
+    /** Every shape but "16x9" fills the screen. The launcher hides the option on screens that are not wider than 16:9
+     *  and passes an empty value there; a narrower one gets a frame in its own shape, and 16:9 sizes stay as they are. */
     static boolean fills(String shape) {
-        return "wide".equals(shape);
+        return !"16x9".equals(shape);
     }
 
     /** The game's own setting, kept for every shape: it holds the horizontal field of view, so a frame that fills
